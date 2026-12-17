@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panda Loc</title>
+<meta name="description" content="Learn pandas, the Python data library, step by step with short interactive lessons in English, Spanish and Russian.">
 <meta name="claude:search" content="Web app to learn pandas, the Python data library, with short gamified lessons in English, Spanish and Russian (inglés, español, русский). Panda Loc, a black and white panda, guides you along a path of ripening raspberries with lives, streaks, XP, mistake review, a cheat sheet and a lab that runs real pandas. Raspberry colours on white. Also: interactive course, coding quiz, curso de pandas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;600;700&family=Rubik:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#35102f;--soft:#75556f;--line:#eedbe4;--blush:#fff1f6;
@@ -169,6 +171,8 @@ td.nan{color:var(--bad);font-weight:700}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--blush);font-weight:700}
 .chip[aria-pressed=true]{background:var(--rasp);color:#fff}
 .chip.done::after{content:" ✓"}
+details.tablas{margin-bottom:14px}.tablas summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;font-weight:700;color:var(--rasp-d);cursor:pointer;list-style:none}
+.tablas summary::-webkit-details-marker{display:none}.tablas summary::before{content:"";width:8px;height:8px;margin:0 4px;border:solid currentColor;border-width:0 3px 3px 0;border-radius:1px;transform:rotate(-45deg);transition:transform .15s}.tablas[open] summary::before{transform:rotate(45deg)}
 #reto{background:#ffe9a8;border-radius:18px;padding:16px 18px;margin-bottom:14px}
 #out{background:var(--blush);color:var(--ink);white-space:pre;min-height:60px;font-size:14px}
 dialog{border:0;border-radius:26px;padding:28px;max-width:380px;width:calc(100% - 32px);text-align:center;color:var(--ink);background:#fff}
@@ -351,7 +355,7 @@ const UNITS_ES=[
   C('¿Cuál es la media de `sucio["precio"]`, redondeada?',['5.17','3.10','15.50'],'(8.5 + 4 + 3) ÷ 3. Los huecos no cuentan en el divisor.',{d:'sucio',v:'round(sucio["precio"].mean(),2)==5.17'})]},
  {n:'Duplicados y tipos',e:[
   T('Filas repetidas y tipos equivocados','`drop_duplicates()` quita las filas repetidas y deja solo la primera. `astype` cambia el tipo, por ejemplo de texto a número.','sucio.drop_duplicates()\npd.Series(["1", "2"]).astype(int)',{d:'sucio'}),
-  R('Toca las filas que quedan al quitar las repetidas','sucio.drop_duplicates()',[0,1,2,4],'La fila 3 repite la 1. Se conserva la primera aparición.',{d:'sucio'}),
+  R('Toca las filas que quedan al quitar las repetidas','sucio.drop_duplicates()',[0,1,2,4],'La fila 3 repite la 1 y se conserva la primera. Aquí, dos huecos en la misma columna cuentan como iguales, aunque con `==` den `False`.',{d:'sucio'}),
   N('Números que son texto','Si los números están guardados como texto, `sum()` los pega en vez de sumarlos: `"5"` y `"6"` dan `"56"`. Con `astype(int)` ya dan 11.','pd.Series(["5", "6"]).sum()\npd.Series(["5", "6"]).astype(int).sum()'),
   C('¿Qué da `pd.Series(["1", "2"]).sum()`?',['`"12"`','`3`','`NaN`'],'Son textos, así que se pegan. Conviértelos antes con `astype(int)`.',{v:'pd.Series(["1","2"]).sum()=="12"'}),
   N('Cuando un texto no es un número','`pd.to_numeric` convierte texto en números. Si algo no se puede convertir, da error. Con `errors="coerce"` pone un `NaN` y sigue.','pd.to_numeric(pd.Series(["3", "?"]), errors="coerce")'),
@@ -379,14 +383,14 @@ const UNITS_ES=[
   F('Calcula la suma y la media de `kilos` a la vez','ventas.groupby("tienda")["kilos"].___(["sum", "mean"])',['agg','sum','apply_all'],'`agg` acepta una lista de cálculos y crea una columna para cada uno.',{d:'ventas'}),
   W('Calcula la media de `kilos` de cada `tienda` en `ventas`',['ventas.groupby("tienda")["kilos"].mean()','ventas.groupby("tienda").kilos.mean()','ventas.groupby(["tienda"])["kilos"].mean()','ventas.groupby(by="tienda")["kilos"].mean()','ventas.groupby("tienda")["kilos"].agg("mean")','ventas.groupby("tienda")["kilos"].agg(["mean"])','ventas.groupby("tienda")[["kilos"]].mean()','ventas.groupby(by="tienda").kilos.mean()','ventas.groupby(["tienda"]).kilos.mean()','ventas.groupby(["tienda"])[["kilos"]].mean()'],'Se escribe igual que una suma por grupos, pero con `mean` en lugar de `sum`.',{d:'ventas'})]},
  {n:'Unir tablas',e:[
-  T('Merge junta por una clave','`merge` busca el mismo valor en las dos tablas. Por defecto (`inner`) solo quedan las claves que están en ambas.','origen.merge(ventas, on="fruta")',{d:'ventas',d2:'origen'}),
+  T('Merge junta por una clave','`merge` busca el mismo valor en las dos tablas. Por defecto (`inner`) solo quedan las claves que están en ambas.','ventas.merge(origen, on="fruta")',{d:'ventas',d2:'origen'}),
   B('Une `ventas` con `origen` por `fruta`','ventas.merge(origen, on="fruta")',['ventas','.merge','(','origen',',','on','=','"fruta"',')'],['.concat'],'`on` indica la columna que comparten.',{d:'ventas',d2:'origen'}),
   R('Toca las filas de `ventas` que siguen en el resultado','ventas.merge(origen, on="fruta")',[0,1,2,3],'El kiwi no está en `origen`, así que el `inner` lo descarta.',{d:'ventas',d2:'origen',src:1}),
   N('Que no se pierda ninguna fila','`how` decide qué filas se quedan. Con `how="left"` siguen todas las de la primera tabla; si una no tiene pareja, sus datos nuevos salen como `NaN`.','ventas.merge(origen, on="fruta", how="left")',{d:'ventas',d2:'origen'}),
   F('Une las tablas sin perder ninguna fila de `ventas`','ventas.merge(origen, on="fruta", how=___)',['"left"','"inner"','"right"'],'`left` conserva toda la tabla de la izquierda y pone `NaN` donde no hay pareja.',{d:'ventas',d2:'origen'}),
   N('Apilar en vez de cruzar','`pd.concat` pone una tabla debajo de otra. Sirve cuando tienen las mismas columnas, por ejemplo los datos de enero y los de febrero.','pd.concat([df, df])',{d:'df'}),
   C('¿Qué hace `pd.concat([a, b])` con dos tablas, `a` y `b`?',['Apila las filas de `a` y `b`','Las une por una clave','Las compara'],'`concat` apila tablas; `merge` cruza por valores.',{v:'len(pd.concat([df,df]))==10'}),
-  N('Leer y guardar archivos','`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.','df = pd.read_csv("datos.csv")\ndf.to_csv("limpio.csv")'),
+  N('Leer y guardar archivos','`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Con `index=False` no se guardan los números de las filas. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.','df = pd.read_csv("datos.csv")\ndf.to_csv("limpio.csv", index=False)'),
   M('Empareja cada función con lo que hace',[['pd.read_csv()','leer un CSV'],['df.to_csv()','guardar un CSV'],['pd.read_excel()','leer un Excel'],['pd.merge()','cruzar tablas']],'Leer, limpiar, resumir y guardar: ya conoces el flujo completo.')]}]}
 ];
 // N = explicación que va justo antes de la pregunta que la necesita. El progreso guardado usa la posición de cada
@@ -403,7 +407,11 @@ const RETOS_ES=[
 ['Las de Lleida','Muestra solo las filas de `df` cuya ciudad es Lleida.','df[df["ciudad"] == "Lleida"]'],
 ['Valor del almacén','Calcula la suma de precio × kilos de todo `df`.','(df["precio"] * df["kilos"]).sum()'],
 ['Tabla limpia','Quita de `sucio` las filas repetidas y, después, las que tengan huecos.','sucio.drop_duplicates().dropna()'],
-['Kilos por tienda','Suma los `kilos` de `ventas` por `tienda`.','ventas.groupby("tienda")["kilos"].sum()']];
+['Kilos por tienda','Suma los `kilos` de `ventas` por `tienda`.','ventas.groupby("tienda")["kilos"].sum()'],
+['Las más baratas','Ordena `df` por `precio`, de menor a mayor, y muestra solo las 3 primeras filas.','df.sort_values("precio").head(3)'],
+['Una celda','Obtén con `loc` la ciudad de la fila 2 de `df`.','df.loc[2, "ciudad"]'],
+['Sin huecos','Muestra la tabla `sucio` completa, con todos los huecos rellenados con 0.','sucio.fillna(0)'],
+['País de cada venta','Une `ventas` con `origen` por `fruta` sin perder ninguna venta.','ventas.merge(origen, on="fruta", how="left")']];
 
 /* ===== INGLÉS =====
    Cada texto del curso, con su traducción. Si añades una lección, añade aquí sus textos:
@@ -437,6 +445,14 @@ const CODE_EN={
 "limpio":"clean"
 };
 const EN={
+"Las más baratas":"Cheapest three",
+"Una celda":"One cell",
+"Sin huecos":"No gaps",
+"País de cada venta":"Country of each sale",
+"Ordena `df` por `precio`, de menor a mayor, y muestra solo las 3 primeras filas.":"Sort `df` by `price`, from lowest to highest, and show only the first 3 rows.",
+"Obtén con `loc` la ciudad de la fila 2 de `df`.":"Use `loc` to get the city in row 2 of `df`.",
+"Muestra la tabla `sucio` completa, con todos los huecos rellenados con 0.":"Show the whole `dirty` table with every missing value filled with 0.",
+"Une `ventas` con `origen` por `fruta` sin perder ninguna venta.":"Join `sales` with `origin` by `fruit` without losing any sale.",
 "Ordena de mayor a menor":"Sort from highest to lowest",
 "La tabla se llama DataFrame":"The table is called a DataFrame",
 "Una tabla completa, con sus filas y columnas, es un `DataFrame`. Lo normal es guardarla con el nombre `df`.":"A whole table, with its rows and columns, is a `DataFrame`. People usually store it under the name `df`.",
@@ -511,7 +527,7 @@ const EN={
 "Apilar en vez de cruzar":"Stacking instead of matching",
 "`pd.concat` pone una tabla debajo de otra. Sirve cuando tienen las mismas columnas, por ejemplo los datos de enero y los de febrero.":"`pd.concat` puts one table below another. It’s useful when they have the same columns, such as January’s data and February’s.",
 "Leer y guardar archivos":"Reading and saving files",
-"`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.":"`pd.read_csv` and `pd.read_excel` read files, and `to_csv` saves your table. Also, `pd.merge(a, b)` does the same as `a.merge(b)`.",
+"`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Con `index=False` no se guardan los números de las filas. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.":"`pd.read_csv` and `pd.read_excel` read files, and `to_csv` saves your table. With `index=False`, the row numbers are not saved. Also, `pd.merge(a, b)` does the same as `a.merge(b)`.",
 "estadísticas":"statistics",
 "Primeros brotes":"First shoots",
 "Importa pandas y crea tu primera tabla":"Import pandas and create your first table",
@@ -748,7 +764,7 @@ const EN={
 "Filas repetidas y tipos equivocados":"Repeated rows and wrong types",
 "`drop_duplicates()` quita las filas repetidas y deja solo la primera. `astype` cambia el tipo, por ejemplo de texto a número.":"`drop_duplicates()` removes repeated rows and keeps only the first one. `astype` changes the type, for example from text to number.",
 "Toca las filas que quedan al quitar las repetidas":"Tap the rows that are left after removing the repeated ones",
-"La fila 3 repite la 1. Se conserva la primera aparición.":"Row 3 repeats row 1. The first occurrence is kept.",
+"La fila 3 repite la 1 y se conserva la primera. Aquí, dos huecos en la misma columna cuentan como iguales, aunque con `==` den `False`.":"Row 3 repeats row 1, and the first one is kept. Here, two missing values in the same column count as equal, even though `==` gives `False`.",
 "¿Qué da `pd.Series([\"1\", \"2\"]).sum()`?":"What does `pd.Series([\"1\", \"2\"]).sum()` give?",
 "Son textos, así que se pegan. Conviértelos antes con `astype(int)`.":"They are text, so they get concatenated. Convert them first with `astype(int)`.",
 "Convierte en números los textos de `serie` y deja `NaN` donde no se pueda":"Convert the text in `series` to numbers and leave `NaN` where that fails",
@@ -859,6 +875,9 @@ const EN={
 "Apila tablas":"Stacks tables"
 };
 const UI_EN={
+"fila {0}":"row {0}",
+"Ver las tablas":"See the tables",
+"El resultado es correcto, pero calcúlalo a partir de la tabla.":"The result is right, but calculate it from the table.",
 "Paso anterior":"Previous step",
 "Siguiente":"Next",
 "Volver al ejercicio":"Back to the exercise",
@@ -906,7 +925,7 @@ const UI_EN={
 "Conseguida, con {0} XP. Lo de hoy ya está.":"Goal reached, with {0} XP. You’re done for today.",
 "{0} de {1} XP. Cada lección da 10 o más.":"{0} of {1} XP. Each lesson gives 10 or more.",
 "Tu semana":"Your week",
-"LMXJVSD":"MTWTFSS",
+"L M X J V S D":"M T W T F S S",
 "Tienes {0} por repasar. Repasar te devuelve una vida.":"You have {0} to review. Reviewing gives you a life back.",
 "¡Hola otra vez!":"Hello again!",
 "Soy Loc, tu panda":"I’m Loc, your panda",
@@ -931,7 +950,7 @@ const UI_EN={
 "Busca: ordenar, NaN, groupby…":"Search: sort, NaN, groupby…",
 "Buscar en la chuleta":"Search the cheat sheet",
 "Nada coincide con esa búsqueda. Prueba con el nombre del método o una palabra más corta.":"Nothing matches that search. Try the method name or a shorter word.",
-"Laboratorio":"Laboratory",
+"Laboratorio":"Lab",
 "Escribe pandas real y ejecútalo aquí mismo. Ya tienes cargadas las tablas `df`, `sucio`, `ventas` y `origen`. La primera vez descarga Python y tarda un poco.":"Write real pandas and run it right here. The tables `df`, `dirty`, `sales` and `origin` are already loaded. The first run downloads Python and takes a moment.",
 "Libre":"Free play",
 "Código Python":"Python code",
@@ -986,6 +1005,14 @@ const UI_EN={
 /* ===== RUSO =====
    Mismas claves que el inglés. El código y las tablas van en inglés, para no cambiar de teclado al escribir. */
 const RU={
+"Las más baratas":"Самые дешёвые",
+"Una celda":"Одна ячейка",
+"Sin huecos":"Без пропусков",
+"País de cada venta":"Страна каждой продажи",
+"Ordena `df` por `precio`, de menor a mayor, y muestra solo las 3 primeras filas.":"Отсортируй `df` по `price` от меньшего к большему и покажи только первые 3 строки.",
+"Obtén con `loc` la ciudad de la fila 2 de `df`.":"Получи с помощью `loc` город из строки 2 в `df`.",
+"Muestra la tabla `sucio` completa, con todos los huecos rellenados con 0.":"Покажи всю таблицу `dirty`, заполнив все пропуски нулями.",
+"Une `ventas` con `origen` por `fruta` sin perder ninguna venta.":"Соедини `sales` и `origin` по `fruit`, не потеряв ни одной продажи.",
 "Ordena de mayor a menor":"Отсортируй от большего к меньшему",
 "La tabla se llama DataFrame":"Таблица называется DataFrame",
 "Una tabla completa, con sus filas y columnas, es un `DataFrame`. Lo normal es guardarla con el nombre `df`.":"Целая таблица со строками и столбцами — это `DataFrame`. Обычно её сохраняют под именем `df`.",
@@ -1060,7 +1087,7 @@ const RU={
 "Apilar en vez de cruzar":"Складываем друг под друга",
 "`pd.concat` pone una tabla debajo de otra. Sirve cuando tienen las mismas columnas, por ejemplo los datos de enero y los de febrero.":"`pd.concat` ставит одну таблицу под другую. Это удобно, когда столбцы одинаковые, например данные за январь и за февраль.",
 "Leer y guardar archivos":"Чтение и сохранение файлов",
-"`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.":"`pd.read_csv` и `pd.read_excel` читают файлы, а `to_csv` сохраняет таблицу. Ещё `pd.merge(a, b)` делает то же, что `a.merge(b)`.",
+"`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Con `index=False` no se guardan los números de las filas. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.":"`pd.read_csv` и `pd.read_excel` читают файлы, а `to_csv` сохраняет таблицу. С `index=False` номера строк не сохраняются. Ещё `pd.merge(a, b)` делает то же, что `a.merge(b)`.",
 "Primeros brotes":"Первые ростки",
 "Importa pandas y crea tu primera tabla":"Импортируй pandas и создай первую таблицу",
 "Hola, pandas":"Привет, pandas",
@@ -1296,7 +1323,7 @@ const RU={
 "Filas repetidas y tipos equivocados":"Повторы и неверные типы",
 "`drop_duplicates()` quita las filas repetidas y deja solo la primera. `astype` cambia el tipo, por ejemplo de texto a número.":"`drop_duplicates()` удаляет повторяющиеся строки и оставляет только первую. `astype` меняет тип, например текст на число.",
 "Toca las filas que quedan al quitar las repetidas":"Нажми на строки, которые останутся после удаления повторов",
-"La fila 3 repite la 1. Se conserva la primera aparición.":"Строка 3 повторяет строку 1. Остаётся первая из них.",
+"La fila 3 repite la 1 y se conserva la primera. Aquí, dos huecos en la misma columna cuentan como iguales, aunque con `==` den `False`.":"Строка 3 повторяет строку 1, и остаётся первая. Здесь два пропуска в одном столбце считаются одинаковыми, хотя `==` даёт `False`.",
 "¿Qué da `pd.Series([\"1\", \"2\"]).sum()`?":"Что даст `pd.Series([\"1\", \"2\"]).sum()`?",
 "Son textos, así que se pegan. Conviértelos antes con `astype(int)`.":"Это текст, поэтому значения склеиваются. Сначала преобразуй их через `astype(int)`.",
 "Convierte en números los textos de `serie` y deja `NaN` donde no se pueda":"Преврати текст из `series` в числа и поставь `NaN` там, где не получится",
@@ -1408,6 +1435,9 @@ const RU={
 "estadísticas":"статистика"
 };
 const UI_RU={
+"fila {0}":"строка {0}",
+"Ver las tablas":"Посмотреть таблицы",
+"El resultado es correcto, pero calcúlalo a partir de la tabla.":"Результат верный, но получи его из таблицы.",
 "Paso anterior":"Предыдущий шаг",
 "Siguiente":"Далее",
 "Volver al ejercicio":"Вернуться к заданию",
@@ -1448,7 +1478,7 @@ const UI_RU={
 "Conseguida, con {0} XP. Lo de hoy ya está.":"Цель достигнута: {0} XP. На сегодня всё.",
 "{0} de {1} XP. Cada lección da 10 o más.":"{0} из {1} XP. За новый урок дают от 10.",
 "Tu semana":"Твоя неделя",
-"LMXJVSD":"ПВСЧПСВ",
+"L M X J V S D":"Пн Вт Ср Чт Пт Сб Вс",
 "Tienes {0} por repasar. Repasar te devuelve una vida.":"К повторению: {0}. Повтор возвращает одну жизнь.",
 "¡Hola otra vez!":"Снова привет!",
 "Soy Loc, tu panda":"Я Loc, твоя панда",
@@ -1460,7 +1490,7 @@ const UI_RU={
 "Repaso de la unidad":"Повтор раздела",
 "Sin fallos":"Без ошибок",
 "Completada":"Пройдено",
-"{0} pasos":"{0} шагов",
+"{0} pasos":"{0} шаг|{0} шага|{0} шагов",
 "Bloqueada":"Закрыто",
 "Empezar":"Начать",
 "Cosecha completa":"Урожай собран",
@@ -1505,8 +1535,8 @@ const UI_RU={
 "Los fallos se guardan en Repaso para cuando quieras volver.":"Ошибки сохранены в разделе «Повтор»: вернись к ним, когда захочешь.",
 "{0} %":"{0}%",
 "a la primera":"с первого раза",
-"día de racha":"дни подряд",
-"días de racha":"дни подряд",
+"día de racha":"день подряд",
+"días de racha":"день подряд|дня подряд|дней подряд",
 "Te quedaste sin vidas":"Жизни закончились",
 "La próxima llega en {0} min. Si haces un repaso, recuperas una ahora.":"Следующая появится через {0} мин. Пройди повтор, чтобы вернуть одну сейчас.",
 "Hacer un repaso":"Пройти повтор",
@@ -1550,6 +1580,8 @@ const pySetup=()=>'import pandas as pd, numpy as np\n'+Object.entries(DATA).map(
 {
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const t=(s,...a)=>(IDIOMAS[lang].ui[s]??s).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+// Plural: el ruso tiene tres formas (шаг|шага|шагов)
+const tn=(s,n)=>{const f=t(s,n).split('|');return f[{few:1,many:2}[new Intl.PluralRules(lang).select(n)]]??f[0]};
 const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const hl=s=>s.replace(/(#.*)|("[^"\n]*")|\b(import|as|from|True|False|not|and)\b|(\b\d+\.?\d*)|(\.(?!___)\w+)|(___)|([&<>'])/g,(m,c,q,k,n,f,h)=>h?'<span class="hole" id="hole">&nbsp;</span>':`<span class="${c?'c':q?'s':k?'k':n?'n':f?'f':''}">${esc(m)}</span>`);
@@ -1649,7 +1681,7 @@ function shell(){
   $('#stats').innerHTML=`<div class="stat" role="img" aria-label="${t('Racha en días: {0}',s)}" title="${t('Racha de días')}">${sun(s>0)}${s}</div><div class="stat" role="img" aria-label="${t('{0} puntos de experiencia',S.xp)}" title="${t('Puntos de experiencia')}">${star}${S.xp} XP</div><div class="stat" role="img" aria-label="${t('Vidas: {0}',S.n)}" title="${t('Vidas. Recuperas una cada 20 minutos')}">${berry(S.n?1:0)}${S.n}</div><div class="lang" role="group" aria-label="${t('Idioma')}">${Object.keys(IDIOMAS).map(l=>`<button data-lang="${l}" lang="${l}" aria-label="${IDIOMAS[l].name}" aria-pressed="${l==lang}">${l.toUpperCase()}</button>`).join('')}</div><button class="x" id="mute" aria-label="${t('Sonido')}" aria-pressed="${!S.mute}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9Z" fill="currentColor"/>${S.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8q3 4 0 8M20 5q5 7 0 14"/>'}</svg></button>`;
   const hoy=S.days[day()]||0,dow=(new Date().getDay()+6)%7;
   $('#side').innerHTML=`<section class="goal"><h3>${t('Meta de hoy')}</h3><div class="bar"><i style="width:${Math.min(100,hoy/GOAL*100)}%"></i></div><p>${hoy>=GOAL?t('Conseguida, con {0} XP. Lo de hoy ya está.',hoy):t('{0} de {1} XP. Cada lección da 10 o más.',hoy,GOAL)}</p></section>
-  <section class="week"><h3>${t('Tu semana')}</h3><div class="days">${[...t('LMXJVSD')].map((d,i)=>{const on=!!S.days[day(i-dow)];return `<div role="img" aria-label="${new Date(2024,0,1+i).toLocaleDateString(lang,{weekday:'long'})}, ${t(on?'con práctica':'sin práctica')}">${d}${sun(on)}</div>`}).join('')}</div></section>
+  <section class="week"><h3>${t('Tu semana')}</h3><div class="days">${t('L M X J V S D').split(' ').map((d,i)=>{const on=!!S.days[day(i-dow)];return `<div role="img" aria-label="${new Date(2024,0,1+i).toLocaleDateString(lang,{weekday:'long'})}, ${t(on?'con práctica':'sin práctica')}">${d}${sun(on)}</div>`}).join('')}</div></section>
   ${S.miss.length?`<section class="say">${t('Tienes {0} por repasar. Repasar te devuelve una vida.',S.miss.length)}</section>`:''}`;
   if(back)$(back)?.focus({preventScroll:true});
 }
@@ -1661,7 +1693,7 @@ function path(){
     return `<section class="unit"><div class="ban" style="background:${u.c}"><h2>${u.n}</h2><p>${u.p}</p>${i+'-r' in S.done?`<button class="btn alt" data-prac="${i}-p" aria-label="${t('Practicar')}: ${u.n}">${t('Practicar')}</button>`:''}${loc(i%2?'ok':'yay',1)}</div><div class="cane" style="height:${h}px"><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#8fbf8a" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`+
     ns.map((n,k)=>{const dn=n.id in S.done,on=open_(n.id),[x,y]=P[k],now=n.id===cur;
       const badge=dn?`<circle cx="80" cy="90" r="15" fill="${S.done[n.id]==100?'#ffb81c':'#1f7a3f'}" stroke="#fff" stroke-width="4"/><path d="M73 90l5 5 9-10" stroke="${S.done[n.id]==100?'#35102f':'#fff'}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:'';
-      const sub=t(n.rev?'Repaso de la unidad':dn?(S.done[n.id]==100?'Sin fallos':'Completada'):on?'{0} pasos':'Bloqueada',n.rev?0:keysOf(n.u,n.j).length),hr=on&&run_(n.id);
+      const sub=dn?t(S.done[n.id]==100?'Sin fallos':'Completada'):n.rev?t('Repaso de la unidad'):on?tn('{0} pasos',keysOf(n.u,n.j).length):t('Bloqueada'),hr=on&&run_(n.id);
       return `<button class="node ${now?'now':''}" data-les="${n.id}" style="left:${x}%;top:${y}px" ${on?'':'disabled'} aria-label="${nm(n)}. ${sub}${n.rev&&!on?'. '+t('Bloqueada'):''}">${now?loc('eat'):berry(dn?1:0,badge)}</button><div class="lab ${k%2?'r':''} ${on?'':'locked'}" style="top:${y}px;${k%2?'right:46%':'left:46%'}"><b>${nm(n)}</b>${hr?t('Paso {0} de {1}',...paso(hr)):sub}${now?`<br><button class="btn go" ${hr?'data-resume':'data-les'}="${n.id}" aria-label="${t(hr?'Seguir':'Empezar')}: ${nm(n)}">${t(hr?'Seguir':'Empezar')}</button>`:''}</div>`}).join('')+'</div></section>'}).join('')+
     (cur?'':`<section class="end">${loc('yay')}<h2>${t('Cosecha completa')}</h2><p>${t('Has terminado las seis unidades. Sigue con los retos del Lab, que ejecutan pandas de verdad.')}</p></section>`);
 }
@@ -1670,7 +1702,7 @@ const VIEWS={
  camino:path,
  repaso:()=>`<div class="page"><h1>${t('Repaso')}</h1><p>${t(S.miss.length?'Aquí se guardan los ejercicios que fallaste. Al acertarlos desaparecen, y al terminar recuperas una vida.':'No tienes fallos pendientes. Puedes practicar con ejercicios mezclados de lo que ya has visto; al terminar recuperas una vida.')}</p><div class="row"><button class="btn" id="rev">${t(S.miss.length?'Repasar mis fallos':'Práctica mezclada')}</button></div>${S.miss.map(k=>get(k)&&`<div class="miss">${berry(0)}<div><b>${fmt(get(k).q)}</b><br>${UNITS[k.split('-')[0]].n}, ${UNITS[k.split('-')[0]].l[k.split('-')[1]].n}</div></div>`).join('')}</div>`,
  chuleta:()=>`<div class="page"><h1>${t('Chuleta')}</h1><p>${t('Lo esencial de pandas para consultar mientras programas.')}</p><input class="inp" id="busca" type="search" placeholder="${t('Busca: ordenar, NaN, groupby…')}" aria-label="${t('Buscar en la chuleta')}"><div class="cheat" id="cheat"></div></div>`,
- laboratorio:()=>`<div class="page"><h1>${t('Laboratorio')}</h1><p>${fmt(t('Escribe pandas real y ejecútalo aquí mismo. Ya tienes cargadas las tablas `df`, `sucio`, `ventas` y `origen`. La primera vez descarga Python y tarda un poco.'))}</p><div class="chips"><button class="chip" data-reto="-1">${t('Libre')}</button>${RETOS.map((r,i)=>`<button class="chip ${S.retos.includes(i)?'done':''}" data-reto="${i}">${r[0]}</button>`).join('')}</div><div id="reto" hidden></div><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="${t('Código Python')}"></textarea><div class="row"><button class="btn" id="run">${t('Ejecutar')}</button><span id="pyst" role="status">${t('También con Ctrl o ⌘ + Enter')}</span></div><pre id="out" tabindex="0" aria-label="${t('Resultado')}">${t('El resultado de la última línea aparecerá aquí.')}</pre></div>`};
+ laboratorio:()=>`<div class="page"><h1>${t('Laboratorio')}</h1><p>${fmt(t('Escribe pandas real y ejecútalo aquí mismo. Ya tienes cargadas las tablas `df`, `sucio`, `ventas` y `origen`. La primera vez descarga Python y tarda un poco.'))}</p><div class="chips"><button class="chip" data-reto="-1">${t('Libre')}</button>${RETOS.map((r,i)=>`<button class="chip ${S.retos.includes(i)?'done':''}" data-reto="${i}">${r[0]}</button>`).join('')}</div><div id="reto" hidden></div><details class="tablas"><summary>${t('Ver las tablas')}</summary>${Object.keys(DATA).map(k=>table(k)).join('')}</details><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="${t('Código Python')}"></textarea><div class="row"><button class="btn" id="run">${t('Ejecutar')}</button><span id="pyst" role="status">${t('También con Ctrl o ⌘ + Enter')}</span></div><pre id="out" tabindex="0" aria-label="${t('Resultado')}">${t('El resultado de la última línea aparecerá aquí.')}</pre></div>`};
 function cheat(){const q=$('#busca').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),n=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   $('#cheat').innerHTML=CHEAT.map(([tt,r])=>{r=r.filter(x=>n(tt+x[0]+x[1]).includes(q));return r.length?`<h2>${tt}</h2><dl>${r.map(x=>`<div><dt><code>${esc(x[0])}</code></dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''}).join('')||`<p>${t('Nada coincide con esa búsqueda. Prueba con el nombre del método o una palabra más corta.')}</p>`}
 function show(v=tab){const moved=v!=tab;tab=v;shell();$('#view').innerHTML=VIEWS[v]();if(moved)scrollTo(0,0);if(v=='chuleta')cheat();if(v=='laboratorio'){$('#code').value=S.code||IDIOMAS[lang].code('df.sort_values("precio", ascending=False)');setReto(reto)}}
@@ -1724,11 +1756,11 @@ function step(){
   if(x.t=='W')$('#typed').focus();else $('.ex h2').focus({preventScroll:true});
 }
 // Iguala comillas, espacios y decimales (> 5.0 vale como > 5) sin tocar el texto entre comillas, salvo en query("...")
-const tidy=p=>p.replace(/\s+/g,' ').replace(/ ?([^\w ]) ?/g,'$1').replace(/([<>=]=?|[<>*])(\d+)\.0+(?!\d)/g,(m,o,n)=>o=='='?m:o+n);
-const norm=s=>s.trim().replace(/[“”‘’]/g,'"').split(/("[^"]*"|'[^']*')/).map((p,i)=>i%2?'"'+p.slice(1,-1)+'"':tidy(p)).join('').replace(/ "/g,'"').replace(/" /g,'"').replace(/(\.query\(")([^"]*)"/,(m,a,b)=>a+tidy(b.trim())+'"');
+const tidy=p=>p.replace(/\s+/g,' ').replace(/ ?([^\w ]) ?/g,'$1').replace(/([<>=]=?|[<>*])(\d+)\.0+(?!\d)/g,(m,o,n)=>o=='='?m:o+n).replace(/(^|[^\w.])(\d+)\.0+(?=[*<>])/g,'$1$2');
+const norm=s=>s.trim().replace(/\s*;$/,'').replace(/[“”‘’]/g,'"').split(/("[^"]*"|'[^']*')/).map((p,i)=>i%2?'"'+p.slice(1,-1)+'"':tidy(p)).join('').replace(/ "/g,'"').replace(/" /g,'"').replace(/(\.query\(")([^"]*)"/,(m,a,b)=>a+tidy(b.trim())+'"');
 // Guardar el resultado (df = df.head(3)) también vale
 const same=(s,a)=>{a=norm(a);s=norm(s);return s===a||s.replace(/^[A-Za-z_]\w*=(?!=)/,'')===a};
-const solution=x=>x.t=='W'?x.ok[0]:x.t=='B'?x.s:x.t=='R'?t('filas {0}',x.rows.join(', ')):x.t=='F'?x.opts[0]:'';
+const solution=x=>x.t=='W'?x.ok[0]:x.t=='B'?x.s:x.t=='R'?t(x.rows.length==1?'fila {0}':'filas {0}',x.rows.join(', ')):x.t=='F'?x.opts[0]:'';
 function check(){
   const x=E.x;let ok;
   if(x.t=='C'||x.t=='F'){ok=E.sel===0;document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.opt==0)b.classList.add('good');else if(b.dataset.opt==E.sel)b.classList.add('bad')})}
@@ -1791,7 +1823,7 @@ function next(){
   const xp=rev||pr?8:(first?10:5)+(acc==100?5:0);gain(xp);
   delete S.runs[L.id];if(rev)S.n=Math.min(MAX,S.n+1);else if(!pr)S.done[L.id]=Math.max(S.done[L.id]||0,acc);save();E.st='end';
   prog(100);$('#lfoot').className='';$('#fb').innerHTML='';const g=$('#go');g.className='btn';g.textContent=t(rev?'Volver':pr?'Volver al camino':'Seguir el camino');$('#back').hidden=true;g.hidden=false;g.disabled=false;
-  $('#lbody').innerHTML=`<div class="end">${loc('yay')}<h2 tabindex="-1">${t(rev?'Repaso hecho':pr?'Práctica hecha':cose?'¡Unidad cosechada!':'¡Lección madura!')}</h2><p>${t(healed?'Has recuperado una vida.':rev?'Ya tenías todas las vidas. ¡Buena práctica!':acc==100?(pr?'Ni un fallo. Dominas esta unidad.':'Ni un fallo. Esta frambuesa lleva sello dorado.'):'Los fallos se guardan en Repaso para cuando quieras volver.')}</p><div class="res"><div><b>+${xp}</b>XP</div><div><b>${t('{0} %',acc)}</b>${t('a la primera')}</div><div><b>${streak()}</b>${t(streak()==1?'día de racha':'días de racha')}</div></div>${pr||cose?`<button class="btn alt" data-prac="${L.id.split('-')[0]}-p">${t(pr?'Practicar otra vez':'Practicar esta unidad')}</button>`:''}</div>`;
+  $('#lbody').innerHTML=`<div class="end">${loc('yay')}<h2 tabindex="-1">${t(rev?'Repaso hecho':pr?'Práctica hecha':cose?'¡Unidad cosechada!':'¡Lección madura!')}</h2><p>${t(healed?'Has recuperado una vida.':rev?'Ya tenías todas las vidas. ¡Buena práctica!':acc==100?(pr?'Ni un fallo. Dominas esta unidad.':'Ni un fallo. Esta frambuesa lleva sello dorado.'):'Los fallos se guardan en Repaso para cuando quieras volver.')}</p><div class="res"><div><b>+${xp}</b>XP</div><div><b>${t('{0} %',acc)}</b>${t('a la primera')}</div><div><b>${streak()}</b>${tn(streak()==1?'día de racha':'días de racha',streak())}</div></div>${pr||cose?`<button class="btn alt" data-prac="${L.id.split('-')[0]}-p">${t(pr?'Practicar otra vez':'Practicar esta unidad')}</button>`:''}</div>`;
   $('.end h2').focus({preventScroll:true});sfx.end();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<18;i++){const d=document.createElement('div');d.className='fall';d.innerHTML=berry();d.style.cssText=`left:${Math.random()*96}%;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.7}s`;d.onanimationend=()=>d.remove();document.body.append(d)}
 }
@@ -1827,13 +1859,13 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key=='Enter'&&e.target.id=='code'){e.preventDefault();return run()}
   if(!L||$('#dlg').open)return;
   if(e.key=='Escape')return $('#quit').click();
-  if(e.key=='Enter'){if(e.target.closest?.('#quit,[data-tile],[data-pair],.rowb,[data-prac],#back,#go'))return;e.preventDefault();if(!e.repeat)main()}
-  else if(/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.id!='typed'&&E.st=='ask')document.querySelectorAll('[data-opt]')[e.key-1]?.click();
+  if(e.key=='Enter'){if(e.target.closest?.('#quit,[data-opt][aria-pressed="false"],[data-tile],[data-pair],.rowb,[data-prac],#back,#go'))return;e.preventDefault();if(!e.repeat)main()}
+  else if(/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.id!='typed'&&E.st=='ask'){const o=document.querySelectorAll('[data-opt]')[e.key-1];o?.focus();o?.click()}
 });
 $('#app').addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]'),lg=e.target.closest('[data-lang]'),l=e.target.closest('[data-les]'),r=e.target.closest('[data-reto]');
   if(tb){if(location.hash!='#'+tb.dataset.tab)location.hash=tb.dataset.tab;else show(tb.dataset.tab)}
-  else if(lg){if(lg.dataset.lang!=lang){S.lang=lg.dataset.lang;setLang(S.lang);save();fixed();show();$(`[data-lang="${lang}"]`).focus()}}
+  else if(lg){if(lg.dataset.lang!=lang){S.code=recode(S.code,lang,lg.dataset.lang);S.lang=lg.dataset.lang;setLang(S.lang);save();fixed();show();$(`[data-lang="${lang}"]`).focus()}}
   else if(e.target.closest('[data-resume]'))resume(e.target.closest('[data-resume]').dataset.resume);
   else if(e.target.closest('[data-fresh]'))start(e.target.closest('[data-fresh]').dataset.fresh,1);
   else if(e.target.closest('[data-prac]'))start(e.target.closest('[data-prac]').dataset.prac);
@@ -1851,25 +1883,46 @@ const fixed=()=>{document.documentElement.lang=lang;$('#nav').setAttribute('aria
 
 /* ---------- Laboratorio: Python real con Pyodide ---------- */
 let reto=-1,py=null,busy=false;
-function setReto(i,clear){reto=i;document.querySelectorAll('[data-reto]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reto==i));const b=$('#reto');b.hidden=i<0;if(i>=0)b.innerHTML=fmt(RETOS[i][1])+' '+t('La última línea debe ser el resultado.');if(clear&&i>=0){$('#code').value='';S.code='';save();$('#code').focus()}}
+// Cambia los nombres de tablas, columnas y valores de un idioma a otro; el resto del código no se toca
+const nombres=l=>Object.entries(IDIOMAS[l].DATA).flatMap(([k,d])=>[k,...Object.keys(d),...Object.values(d).flat().filter(v=>typeof v=='string')]);
+const recode=(s,a,b)=>{if(!s)return s;const y=nombres(b),m=new Map(nombres(a).map((x,i)=>[x,y[i]]));return s.replace(/[\p{L}\d_]+/gu,w=>m.get(w)??w)};
+function setReto(i,clear){reto=i;document.querySelectorAll('[data-reto]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reto==i));const b=$('#reto');b.hidden=i<0;if(i>=0)b.innerHTML=fmt(RETOS[i][1])+' '+t('La última línea debe ser el resultado.');if(clear&&!busy){say('');$('#out').textContent=t('El resultado de la última línea aparecerá aquí.')}if(clear&&i>=0){$('#code').value='';S.code='';save();$('#code').focus()}}
 const PY=`import json, ast, io, contextlib
 def _ns():
     ns = {"json": json}
     exec(_setup, ns)
     return ns
+def _marco(x):
+    if isinstance(x, _p.Series): x = x.to_frame()
+    if any(x.index.names): x = x.reset_index()
+    return x.reset_index(drop=True)[sorted(x.columns, key=str)]
+def _igual(a, b):
+    tabla = (_p.DataFrame, _p.Series)
+    if isinstance(a, tabla) != isinstance(b, tabla): return False
+    try:
+        if isinstance(b, tabla):
+            _p.testing.assert_frame_equal(_marco(a), _marco(b), check_dtype=False)
+            return True
+        return bool(a == b if isinstance(b, str) else abs(a - b) < 1e-9)
+    except Exception: return False
 def _run(src, want):
     out = io.StringIO(); ns = _ns(); val = None
     try:
         tree = ast.parse(src)
+        tablas = {k for k, v in ns.items() if isinstance(v, _p.DataFrame)}
+        usa = any(isinstance(n, ast.Name) and n.id in tablas for n in ast.walk(tree))
         with contextlib.redirect_stdout(out):
             last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
             exec(compile(tree, "lab", "exec"), ns)
             if last is not None:
-                val = eval(compile(ast.Expression(last.value), "lab", "eval"), ns)
+                fin = last.value
+                if isinstance(fin, ast.Call) and getattr(fin.func, "id", "") == "print" and len(fin.args) == 1 and not fin.keywords and not isinstance(fin.args[0], ast.Starred):
+                    fin = fin.args[0]
+                val = eval(compile(ast.Expression(fin), "lab", "eval"), ns)
     except Exception as e:
         return json.dumps({"ok": False, "txt": out.getvalue() + type(e).__name__ + ": " + str(e)})
-    hit = bool(want) and val is not None and str(val) == str(eval(want, _ns()))
-    return json.dumps({"ok": True, "hit": hit, "txt": out.getvalue() + ("" if val is None else str(val))})
+    hit = bool(want) and val is not None and _igual(val, eval(want, _ns()))
+    return json.dumps({"ok": True, "hit": hit and usa, "mano": hit and not usa, "txt": out.getvalue() + ("" if val is None else str(val))})
 import pandas as _p
 _p.set_option("display.width", 200, "display.max_columns", 30)
 `;
@@ -1882,12 +1935,12 @@ function boot(){return py??=(async()=>{
   say('Descargando pandas (paso 2 de 3)…');await p.loadPackage('pandas');
   say('Preparando las tablas (paso 3 de 3)…');p.runPython(PY);return p})().catch(e=>{py=null;throw e})}
 async function run(){
-  if(busy)return;busy=true;if(!S.mute)wake().catch(()=>{});const i=reto,src=$('#code').value;$('#run').disabled=true;
-  try{const p=await boot();say('Ejecutando…');p.globals.set('_setup',pySetup());const r=JSON.parse(p.globals.get('_run')(src,i<0?'':RETOS[i][2])),o=$('#out');
+  if(busy)return;busy=true;if(!S.mute)wake().catch(()=>{});const i=reto,src=$('#code').value,setup=pySetup(),R=RETOS[i],fin=m=>{say(m);const s=$('#pyst');if(s&&R&&reto!=i)s.textContent=R[0]+': '+s.textContent};$('#run').disabled=true;
+  try{const p=await boot();say('Ejecutando…');p.globals.set('_setup',setup);const r=JSON.parse(p.globals.get('_run')(src,R?R[2]:'')),o=$('#out');
     if(o)o.textContent=r.txt||t('El código se ejecutó sin mostrar nada. Escribe en la última línea lo que quieras ver.');
-    if(i<0)say(r.ok?'Listo':'Hay un error. Lee la última línea: suele decir qué falta.');
-    else if(r.hit){sfx.ok(5);const nw=!S.retos.includes(i);if(nw){S.retos.push(i);gain(15);shell();$(`[data-reto="${i}"]`)?.classList.add('done')}say(nw?'¡Reto conseguido! +15 XP':'¡Correcto otra vez!')}
-    else{sfx.bad();say(r.ok?'Se ejecuta, pero no es el resultado que pide el reto.':'Hay un error. Lee la última línea: suele decir qué falta.')}
+    if(i<0)fin(r.ok?'Listo':'Hay un error. Lee la última línea: suele decir qué falta.');
+    else if(r.hit){sfx.ok(5);const nw=!S.retos.includes(i);if(nw){S.retos.push(i);gain(15);shell();$(`[data-reto="${i}"]`)?.classList.add('done')}fin(nw?'¡Reto conseguido! +15 XP':'¡Correcto otra vez!')}
+    else{sfx.bad();fin(r.mano?'El resultado es correcto, pero calcúlalo a partir de la tabla.':r.ok?'Se ejecuta, pero no es el resultado que pide el reto.':'Hay un error. Lee la última línea: suele decir qué falta.')}
   }catch(e){const o=$('#out');if(o)o.textContent=t('No se pudo cargar Python. Comprueba la conexión y pulsa Ejecutar otra vez. El resto de la app funciona sin el Lab.');say('');console.warn(e)}
   busy=false;const b=$('#run');if(b)b.disabled=false}
 
