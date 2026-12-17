@@ -100,6 +100,8 @@ code{background:var(--blush);padding:1px 6px;border-radius:6px;font-size:.92em;o
 .ex h2 code{font-size:.82em}
 .teach{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:end;margin-bottom:18px}
 .teach .say{font-size:17px;padding:16px 18px}
+.teach .say code{background:#fff}
+.ej{white-space:pre-wrap;overflow-wrap:anywhere}
 pre{margin:0 0 18px;background:#35102f;color:#ffeaf2;border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.65;overflow-x:auto}
 pre .s{color:#ffd166}pre .n{color:#9be7b0}pre .k{color:#ff9dc2}pre .f{color:#a9d3ff}pre .c{color:#cfb0c6}
 pre .hole{display:inline-block;min-width:74px;text-align:center;border-bottom:3px solid #ff9dc2;color:#fff;font-weight:700}
@@ -212,7 +214,7 @@ const DATA_ES={
  ventas:{tienda:['Norte','Sur','Norte','Sur','Norte'],fruta:['frambuesa','frambuesa','mango','mango','kiwi'],kilos:[10,6,4,8,6]},
  origen:{fruta:['frambuesa','mango','pera'],pais:['España','Perú','Italia']}
 };
-const T=(q,x,c,o={})=>({t:'T',q,x,c,...o}),C=(q,opts,x,o={})=>({t:'C',q,opts,a:0,x,...o}),F=(q,c,opts,x,o={})=>({t:'F',q,c,opts,a:0,x,...o}),
+const T=(q,x,c,o={})=>({t:'T',q,x,c,...o}),N=(q,x,c,o={})=>({...T(q,x,c,o),intro:1}),C=(q,opts,x,o={})=>({t:'C',q,opts,a:0,x,...o}),F=(q,c,opts,x,o={})=>({t:'F',q,c,opts,a:0,x,...o}),
 B=(q,s,tiles,extra,x,o={})=>({t:'B',q,s,tiles,extra,x,...o}),W=(q,ok,x,o={})=>({t:'W',q,ok,x,...o}),M=(q,pairs,x)=>({t:'M',q,pairs,x}),R=(q,c,rows,x,o={})=>({t:'R',q,c,rows,x,d:'df',...o});
 // En C y F la primera opción es siempre la correcta; la app las baraja al mostrarlas.
 const UNITS_ES=[
@@ -220,22 +222,29 @@ const UNITS_ES=[
  {n:'Hola, pandas',e:[
   T('¿Qué es pandas?','pandas es la librería de Python para trabajar con tablas. Se importa con el apodo `pd`, y casi todo el mundo usa ese mismo apodo.','import pandas as pd'),
   B('Importa pandas con su apodo','import pandas as pd',['import','pandas','as','pd'],['from','np'],'`as pd` te permite escribir `pd.` en lugar de `pandas.` cada vez.'),
+  N('La tabla se llama DataFrame','Una tabla completa, con sus filas y columnas, es un `DataFrame`. Lo normal es guardarla con el nombre `df`.','df',{d:'df'}),
   C('¿Cómo se llama una tabla completa en pandas?',['`DataFrame`','`Series`','`Index`'],'Un `DataFrame` tiene filas y columnas, como una hoja de cálculo.'),
+  N('Cada columna es una Series','Si sacas una sola columna de la tabla, obtienes una `Series`: los valores de esa columna, uno por fila.','df["precio"]',{d:'df'}),
   C('¿Y una sola columna de esa tabla?',['`Series`','`DataFrame`','`list`'],'Cada columna de un `DataFrame` es una `Series`.',{c:'df["precio"]',d:'df',v:'isinstance(df["precio"], pd.Series)'}),
+  N('Las filas tienen etiqueta','Los números de la izquierda (0, 1, 2…) forman el `Index`. Son las etiquetas que identifican cada fila.','df.index',{d:'df'}),
   M('Empareja cada pieza con su papel',[['DataFrame','tabla'],['Series','columna'],['Index','etiquetas de fila'],['pd','apodo de pandas']],'Estas cuatro piezas aparecen en casi cualquier código de pandas.'),
   W('Escribe la línea que importa pandas como `pd`',['import pandas as pd'],'Es la primera línea de casi todo cuaderno de datos.')]},
  {n:'Crear una tabla',e:[
   T('De diccionario a tabla','Pasa un diccionario a `pd.DataFrame`. Las claves serán los nombres de las columnas y las listas, sus valores.','df = pd.DataFrame({\n    "fruta": ["kiwi", "pera"],\n    "kilos": [20, 30]\n})'),
   F('Completa para crear la tabla','df = pd.___({"fruta": ["kiwi", "pera"]})',['DataFrame','Series','table'],'`DataFrame` lleva mayúsculas en la D y la F.'),
   C('¿Cuántas filas tiene esta tabla?',['2','1','4'],'Cada lista tiene 2 valores, así que hay 2 filas. Las claves dan 2 columnas.',{c:'pd.DataFrame({\n    "fruta": ["kiwi", "pera"],\n    "kilos": [20, 30]\n})',v:'len(pd.DataFrame({"fruta":["kiwi","pera"],"kilos":[20,30]}))==2'}),
+  N('Se cuenta desde 0','Si no indicas un índice, pandas numera las filas por ti: 0, 1, 2… La primera es la 0, no la 1.','df.index',{d:'df'}),
   C('Si no indicas un índice, ¿qué etiqueta tiene la primera fila?',['`0`','`1`','`"a"`'],'pandas numera las filas desde 0, igual que las listas de Python.',{v:'pd.DataFrame({"a":[5]}).index[0]==0'}),
   B('Crea una tabla con una columna `kilos`','pd.DataFrame({"kilos": [20, 30]})',['pd','.DataFrame','(','{','"kilos"',':','[20, 30]','}',')'],['.Series'],'Paréntesis para la función y llaves para el diccionario.'),
+  N('Todas las listas miden lo mismo','Cada columna necesita un valor por fila. Si a una lista le faltan valores, pandas no los inventa: se detiene y da un error.','pd.DataFrame({"a": [1, 2], "b": [3, 4]})'),
   C('¿Qué pasa si las listas tienen longitudes distintas?',['Da un error','Rellena con ceros','Corta la más larga'],'pandas lanza un `ValueError`: todas las columnas deben medir lo mismo.',{c:'pd.DataFrame({"a": [1, 2], "b": [3]})',v:'falla("pd.DataFrame({\'a\': [1, 2], \'b\': [3]})")'})]},
  {n:'Echar un vistazo',e:[
   T('Mira antes de tocar','`head()` enseña las primeras filas y `shape` da el tamaño como (filas, columnas). `shape` no lleva paréntesis.','df.head(3)\ndf.shape',{d:'df'}),
   C('¿Qué devuelve `df.shape`?',['`(5, 4)`','`(4, 5)`','`20`'],'Primero filas, después columnas: 5 filas y 4 columnas. El índice no cuenta.',{d:'df',v:'df.shape==(5,4)'}),
+  N('El principio y el final','`head(3)` enseña las 3 primeras filas y `tail(3)`, las 3 últimas. Si no pones número, salen 5.','df.head(3)\ndf.tail(3)',{d:'df'}),
   R('Toca las filas que muestra este código','df.head(2)',[0,1],'`head(2)` devuelve las 2 primeras. Sin número, devuelve 5.'),
   R('¿Y ahora?','df.tail(1)',[4],'`tail` cuenta desde el final.'),
+  N('Cuatro formas de conocer tus datos','`columns` da los nombres de las columnas y `dtypes`, el tipo de cada una. `describe()` calcula estadísticas. `info()` hace un resumen y cuenta los valores que no faltan.','df.columns\ndf.dtypes\ndf.describe()\ndf.info()',{d:'df'}),
   M('Empareja cada orden con su resultado',[['df.columns','nombres de columna'],['df.dtypes','tipo de cada columna'],['df.describe()','estadísticas'],['df.info()','resumen y no nulos']],'`info()` y `describe()` son un buen primer paso con datos nuevos.'),
   W('Muestra las 3 primeras filas de `df`',['df.head(3)','df.head(n=3)','df[:3]','df[0:3]','df.iloc[:3]','df.iloc[0:3]','df.iloc[:3,:]','df.iloc[0:3,:]'],'`df.head(3)` es la forma más habitual.',{d:'df'})]}]},
 {n:'Elegir datos',p:'Columnas, filas y celdas con loc e iloc',c:'#3a55b4',l:[
@@ -244,13 +253,17 @@ const UNITS_ES=[
   B('Selecciona la columna `precio`','df["precio"]',['df','[','"precio"',']'],['(',')'],'El nombre va entre comillas porque es texto.',{d:'df'}),
   C('¿Qué tipo devuelve `df[["precio"]]`?',['`DataFrame`','`Series`','`list`'],'El doble corchete siempre devuelve una tabla, aunque tenga una sola columna.',{v:'isinstance(df[["precio"]], pd.DataFrame)'}),
   F('Selecciona dos columnas','df___',['[["fruta", "kilos"]]','["fruta", "kilos"]','("fruta", "kilos")'],'El corchete de fuera selecciona y el de dentro es la lista.',{d:'df'}),
+  N('El nombre tiene que ser exacto','pandas distingue mayúsculas de minúsculas. Si pides una columna que no existe, da un `KeyError`.','df["precio"]',{d:'df'}),
   C('¿Qué ocurre con `df["Precio"]`?',['`KeyError`','Devuelve `precio`','Crea la columna'],'Los nombres distinguen mayúsculas: `Precio` no existe.',{d:'df',v:'falla("df[\'Precio\']")'}),
   W('Selecciona la columna `ciudad`',['df["ciudad"]','df.ciudad','df.loc[:,"ciudad"]'],'`df["ciudad"]` funciona siempre, incluso si el nombre lleva espacios.',{d:'df'})]},
  {n:'Filas por posición',e:[
   T('iloc cuenta posiciones','`iloc` usa números de posición desde 0. En un tramo `a:b`, el final no se incluye.','df.iloc[0]     # primera fila\ndf.iloc[1:3]   # posiciones 1 y 2',{d:'df'}),
   R('Toca las filas que devuelve','df.iloc[1:3]',[1,2],'La posición 3 queda fuera, como en las listas.'),
+  N('Contar desde el final','Los números negativos cuentan hacia atrás: `-1` es la última fila y `-2`, la penúltima. El doble corchete hace que el resultado siga siendo una tabla.','df.iloc[-2]\ndf.iloc[[-2]]',{d:'df'}),
   R('Toca la fila que devuelve','df.iloc[[-1]]',[4],'`-1` es la última posición.'),
+  N('Fila y columna a la vez','Con dos números obtienes una celda: primero la fila y después la columna. Este ejemplo da `"Huelva"`, porque las columnas también se cuentan desde 0.','df.iloc[0, 1]',{d:'df'}),
   C('¿Qué valor da `df.iloc[2, 0]`?',['`"mango"`','`"manzana"`','`4.0`'],'Fila en posición 2, columna en posición 0.',{d:'df',v:'df.iloc[2,0]=="mango"'}),
+  N('Tramos abiertos','Si dejas vacío un lado del tramo, llega hasta el borde. `:2` son las 2 primeras filas y `2:` va desde la posición 2 hasta el final.','df.iloc[:2]\ndf.iloc[2:]',{d:'df'}),
   F('Quédate con las 3 primeras filas','df.iloc[___]',[':3','1:3','3:'],'Si omites el inicio, el tramo empieza en 0.',{d:'df'}),
   W('Obtén la primera fila con `iloc`',['df.iloc[0]','df.iloc[0,:]','df.iloc[[0]]','df.iloc[:1]','df.iloc[0:1]','df.iloc[:1,:]','df.iloc[0:1,:]'],'La primera posición es 0.',{d:'df'})]},
  {n:'Filas por etiqueta',e:[
@@ -259,11 +272,13 @@ const UNITS_ES=[
   C('¿Qué valor da `df.loc[3, "ciudad"]`?',['`"Lleida"`','`"Málaga"`','`"Gijón"`'],'Fila con etiqueta 3, columna `ciudad`.',{d:'df',v:'df.loc[3,"ciudad"]=="Lleida"'}),
   B('Obtén el precio de la fila 4','df.loc[4, "precio"]',['df','.loc','[','4',',','"precio"',']'],['.iloc'],'Primero la fila, después la columna.',{d:'df'}),
   M('Empareja el código con lo que da',[['df.loc[0]','fila con etiqueta 0'],['df.iloc[-1]','última fila'],['df["kilos"]','una columna'],['df.loc[0, "kilos"]','una celda']],'`loc` va por etiqueta e `iloc` por posición.'),
+  N('Los dos puntos lo piden todo','Un `:` solo significa «todo». Antes de la coma, pide todas las filas. Después de la coma, todas las columnas.','df.loc[:, "fruta"]\ndf.loc[0, :]',{d:'df'}),
   F('Elige todas las filas de la columna `kilos`','df.loc[___, "kilos"]',[':','0','"todas"'],'Los dos puntos solos significan todo.',{d:'df'})]}]},
 {n:'Filtrar',p:'Quédate solo con las filas que te interesan',c:'#74306f',l:[
  {n:'Condiciones',e:[
   T('Una pregunta por fila','Comparar una columna da `True` o `False` en cada fila. Si pones esa máscara entre corchetes, solo quedan las filas con `True`.','df["precio"] > 3\ndf[df["precio"] > 3]',{d:'df'}),
   R('Toca las filas que pasan el filtro','df[df["precio"] > 3]',[0,2],'8.5 y 4.0 superan 3. El kiwi vale justo 3.0, así que no pasa.'),
+  N('Los signos para comparar','`==` pregunta si dos valores son iguales; un solo `=` sirve para guardar. También tienes `!=` (distinto), `<`, `>`, `<=` y `>=`.','df[df["ciudad"] == "Huelva"]',{d:'df'}),
   R('Toca las filas de Lleida','df[df["ciudad"] == "Lleida"]',[1,3],'Para comparar se usa `==`, no `=`.'),
   C('¿Qué devuelve `df["kilos"] >= 30` por sí solo?',['Una `Series` de `True` y `False`','Las filas con 30 kilos o más','Un número'],'Es la máscara. Para filtrar, ponla dentro de `df[...]`.',{d:'df',v:'(df["kilos"]>=30).dtype==bool'}),
   B('Filtra las frutas con menos de 20 kilos','df[df["kilos"] < 20]',['df','[','df','["kilos"]','<','20',']'],['>','='],'El `df` de dentro crea la máscara y el de fuera la aplica.',{d:'df'}),
@@ -271,7 +286,9 @@ const UNITS_ES=[
  {n:'Combinar filtros',e:[
   T('Y, o, no','Usa `&` para «y», `|` para «o» y `~` para «no». Cada condición va entre paréntesis.','df[(df["precio"] < 4) & (df["kilos"] > 20)]',{d:'df'}),
   R('Toca las filas que pasan los dos filtros','df[(df["precio"] < 4) & (df["kilos"] > 20)]',[1,3],'El kiwi es barato, pero tiene 20 kilos justos.'),
+  N('Con «o» basta una','Con `&` la fila tiene que cumplir las dos condiciones. Con `|` le basta con cumplir una.','df[(df["precio"] > 8) | (df["precio"] < 2.5)]',{d:'df'}),
   R('Ahora basta con cumplir uno','df[(df["precio"] > 5) | (df["kilos"] == 15)]',[0,2],'La frambuesa cumple el primero y el mango, el segundo.'),
+  N('Dale la vuelta al filtro','`~` cambia cada `True` por `False` y al revés, así que te quedas con las filas que no cumplen la condición.','df[~(df["kilos"] > 20)]',{d:'df'}),
   F('Todo lo que no sea de Lleida','df[___(df["ciudad"] == "Lleida")]',['~','!','not '],'`~` invierte la máscara. `not` falla con una `Series`.',{d:'df'}),
   C('¿Por qué falla este código?',['Faltan paréntesis','Hay que usar `and`','`&` no existe'],'`&` se evalúa antes que `<` y `>`, así que cada condición necesita sus paréntesis.',{c:'df[df["precio"] < 4 & df["kilos"] > 20]',v:'falla("df[df[\'precio\'] < 4 & df[\'kilos\'] > 20]")'}),
   M('Empareja cada símbolo',[['&','y'],['|','o'],['~','no'],['==','igual a']],'Con columnas, estos símbolos sustituyen a `and`, `or` y `not`.')]},
@@ -280,14 +297,18 @@ const UNITS_ES=[
   R('Toca las filas que devuelve','df[df["fruta"].isin(["kiwi", "pera", "uva"])]',[3,4],'`uva` no está en la tabla, pero eso no causa error.'),
   R('Busca por texto','df[df["fruta"].str.startswith("man")]',[1,2],'Manzana y mango empiezan por «man».'),
   F('Filtra las ciudades que contienen «l»','df[df["ciudad"].___.contains("l")]',['str','text','string'],'`.str` aplica la función de texto a cada valor.',{d:'df'}),
+  N('Entre dos valores','`between(a, b)` deja pasar los valores que van de `a` a `b`, con los dos extremos incluidos.','df[df["kilos"].between(15, 30)]',{d:'df'}),
   B('Filtra el precio entre 2.5 y 4','df[df["precio"].between(2.5, 4)]',['df','[','df["precio"]','.between','(','2.5',',','4',')',']'],['.isin'],'`between` incluye los dos extremos.',{d:'df'}),
+  N('El filtro como una frase','`query` recibe la condición como texto. Los nombres de columna van sin corchetes ni comillas, y puedes usar `and` y `or`.','df.query("kilos > 20 and precio < 2.5")',{d:'df'}),
   C('¿Cuántas filas da `df.query("kilos > 12 and precio < 4")`?',['3','2','4'],'Manzana, pera y kiwi. Dentro de `query` sí puedes escribir `and`.',{d:'df',v:'len(df.query("kilos > 12 and precio < 4"))==3'})]}]},
 {n:'Transformar',p:'Columnas nuevas, nombres y orden',c:'#b5480d',l:[
  {n:'Columnas nuevas',e:[
   T('Calcula sin bucles','Las operaciones entre columnas se hacen fila a fila de una vez. Asigna el resultado a un nombre nuevo.','df["total"] = df["precio"] * df["kilos"]',{d:'df'}),
   B('Crea `total` como precio por kilos','df["total"] = df["precio"] * df["kilos"]',['df["total"]','=','df["precio"]','*','df["kilos"]'],['==','+'],'Si la columna no existe, se crea. Si existe, se sobrescribe.',{d:'df',alt:['df["total"]=df["kilos"]*df["precio"]']}),
   C('¿Cuánto vale `total` para el mango?',['`60.0`','`19.0`','`80.0`'],'4.0 × 15 = 60.0.',{d:'df',c:'df["total"] = df["precio"] * df["kilos"]',v:'(df["precio"]*df["kilos"])[2]==60.0'}),
+  N('Un número para toda la columna','Si operas con un solo número, se aplica a todas las filas. Para subir un 20 %, multiplica por 1.20: el 1 es lo que ya había y el 0.20, la subida.','df["precio"] * 1.20',{d:'df'}),
   F('Sube todos los precios un 10 %','df["precio"] = df["precio"] ___',['* 1.10','+ 10','* 10'],'Multiplicar por 1.10 suma un 10 % a cada valor.',{d:'df'}),
+  N('Para los textos, .str delante','Para cambiar textos, escribe `.str` y después la función. `lower()` pasa a minúsculas y `upper()`, a mayúsculas.','df["ciudad"].str.lower()',{d:'df'}),
   F('Pasa las frutas a mayúsculas','df["fruta"].___()',['str.upper','upper','apply.upper'],'Las funciones de texto van detrás de `.str`.',{d:'df'}),
   W('Crea `gramos` multiplicando `kilos` por 1000',['df["gramos"]=df["kilos"]*1000','df["gramos"]=1000*df["kilos"]','df["gramos"]=df.kilos*1000','df["gramos"]=1000*df.kilos'],'El número se aplica a cada fila.',{d:'df'})]},
  {n:'Renombrar y quitar',e:[
@@ -295,60 +316,81 @@ const UNITS_ES=[
   C('Tras ejecutar solo esto, ¿qué columnas tiene `df`?',['Las cuatro de siempre','Todas menos `ciudad`','Solo `ciudad`'],'Faltó guardar el resultado con `df = ...`.',{d:'df',c:'df.drop(columns=["ciudad"])',v:'(df.drop(columns=["ciudad"]) is not None) and "ciudad" in df.columns'}),
   B('Renombra `kilos` a `kg`','df.rename(columns={"kilos": "kg"})',['df','.rename','(','columns','=','{','"kilos"',':','"kg"','}',')'],['.drop'],'En el diccionario va primero el nombre viejo y después el nuevo.',{d:'df'}),
   F('Quita la columna `ciudad`','df.drop(___=["ciudad"])',['columns','index','rows'],'`columns` elimina columnas e `index`, filas.',{d:'df'}),
+  N('drop también quita filas','Con `columns=` indicas qué columnas quitar. Con `index=`, la etiqueta de las filas que sobran.','df.drop(index=2)',{d:'df'}),
   C('¿Qué hace `df.drop(index=0)`?',['Quita la fila 0','Quita la primera columna','Pone la fila 0 a cero'],'Elimina por etiqueta del índice.',{d:'df',v:'list(df.drop(index=0).index)==[1,2,3,4]'}),
+  N('Cambiar las etiquetas','`set_index` usa una columna como etiquetas de las filas. `reset_index` vuelve a numerarlas desde 0.','df.set_index("fruta")\ndf.reset_index(drop=True)',{d:'df'}),
   M('Empareja cada tarea con su método',[['cambiar nombres','rename'],['eliminar','drop'],['usar como índice','set_index'],['volver a numerar','reset_index']],'`reset_index` viene bien después de filtrar.')]},
  {n:'Ordenar',e:[
   T('Pon orden','`sort_values` ordena por una columna, de menor a mayor. Añade `ascending=False` para invertirlo.','df.sort_values("precio", ascending=False)',{d:'df'}),
   C('¿Qué fruta queda primera con `df.sort_values("precio")`?',['manzana','frambuesa','pera'],'De menor a mayor, la manzana (2.0) va primero.',{d:'df',v:'df.sort_values("precio").iloc[0,0]=="manzana"'}),
   F('Ordena de mayor a menor','df.sort_values("kilos", ascending=___)',['False','True','"desc"'],'`False` significa que no es ascendente.',{d:'df'}),
+  N('Los más altos, de una vez','`nlargest(3, "kilos")` da las 3 filas con más kilos. `nsmallest` da las que tienen menos.','df.nlargest(3, "kilos")',{d:'df'}),
   R('Toca las 2 filas más caras','df.nlargest(2, "precio")',[0,2],'`nlargest` ordena y recorta en un solo paso.'),
+  N('La etiqueta viaja con su fila','Al ordenar, las filas cambian de sitio, pero cada una lleva consigo su etiqueta. Por eso el índice puede quedar como 1, 3, 4, 2, 0.','df.sort_values("precio")',{d:'df'}),
   C('¿Qué ocurre con el índice al ordenar?',['Cada fila conserva su etiqueta','Se renumera desde 0','Se borra'],'Para renumerarlo, usa `ignore_index=True` o `reset_index(drop=True)`.',{v:'list(df.sort_values("precio").index)==[1,3,4,2,0]'}),
   W('Ordena `df` por `kilos`, de menor a mayor',['df.sort_values("kilos")','df.sort_values(by="kilos")','df.sort_values("kilos",ascending=True)','df.sort_values(by="kilos",ascending=True)','df.sort_values(["kilos"])','df.sort_values(by=["kilos"])','df.sort_values(["kilos"],ascending=True)','df.sort_values(by=["kilos"],ascending=True)'],'El orden ascendente es el predeterminado.',{d:'df'})]}]},
 {n:'Limpiar',p:'Huecos, duplicados y tipos de datos',c:'#1f7a3f',l:[
  {n:'Encontrar huecos',e:[
   T('NaN es un hueco','Cuando falta un dato, pandas suele mostrar `NaN`. `isna()` marca los huecos y `isna().sum()` los cuenta por columna.','sucio.isna().sum()',{d:'sucio'}),
   C('¿Cuántos huecos hay en `precio`?',['2','1','3'],'Faltan los precios de las filas 1 y 3.',{d:'sucio',v:'sucio["precio"].isna().sum()==2'}),
+  N('Ver las filas con huecos','`isna()` da `True` donde falta el dato. Ponlo entre corchetes, como cualquier filtro, y verás solo esas filas.','sucio[sucio["precio"].isna()]',{d:'sucio'}),
   R('Toca las filas que devuelve','sucio[sucio["kilos"].isna()]',[2],'`isna()` crea una máscara, igual que una comparación.',{d:'sucio'}),
   B('Cuenta los huecos de cada columna','sucio.isna().sum()',['sucio','.isna','()','.sum','()'],['.count'],'`True` vale 1 al sumar, por eso funciona.',{d:'sucio'}),
+  N('NaN no es igual a nada','En Python, el hueco se escribe `np.nan`. Compararlo con `==` siempre da `False`, incluso consigo mismo. Por eso existe `isna()`.','np.nan == np.nan\nsucio["precio"].isna()',{d:'sucio'}),
   C('¿Sirve `sucio["precio"] == np.nan` para buscar huecos?',['No, siempre da `False`','Sí, es igual que `isna()`','Solo con números'],'`NaN` no es igual a nada, ni a sí mismo. Usa `isna()`.',{v:'not (sucio["precio"]==np.nan).any()'}),
   W('Marca los huecos de toda la tabla `sucio`',['sucio.isna()','sucio.isnull()','pd.isna(sucio)','pd.isnull(sucio)'],'`isnull()` es otro nombre para lo mismo.',{d:'sucio'})]},
  {n:'Quitar o rellenar',e:[
   T('Dos salidas','`dropna()` elimina filas con huecos. `fillna(valor)` los rellena. Elige según lo que signifique el hueco.','sucio.dropna()\nsucio["kilos"].fillna(0)',{d:'sucio'}),
   R('Toca las filas que sobreviven','sucio.dropna()',[0,4],'Basta un hueco en la fila para que `dropna` la quite.',{d:'sucio'}),
+  N('Mirar solo una columna','`dropna()` revisa la fila entera. Con `subset` le dices en qué columnas fijarse; los huecos de las demás no cuentan.','sucio.dropna(subset=["kilos"])',{d:'sucio'}),
   R('Ahora solo mira `precio`','sucio.dropna(subset=["precio"])',[0,2,4],'Con `subset`, el hueco de `kilos` en el mango no importa.',{d:'sucio'}),
   F('Rellena los huecos con 0','sucio["kilos"].___(0)',['fillna','dropna','replace_nan'],'`fillna` recibe el valor de relleno.',{d:'sucio'}),
+  N('La media se salta los huecos','`mean()` suma los valores que hay y divide entre cuántos son, sin contar los huecos. Se usa mucho como valor de relleno.','sucio["kilos"].mean()',{d:'sucio'}),
   B('Rellena `precio` con su media','sucio["precio"].fillna(sucio["precio"].mean())',['sucio["precio"]','.fillna','(','sucio["precio"]','.mean','()',')'],['.dropna'],'`mean()` ignora los huecos al calcular.',{d:'sucio'}),
   C('¿Cuál es la media de `sucio["precio"]`, redondeada?',['5.17','3.10','15.50'],'(8.5 + 4 + 3) ÷ 3. Los huecos no cuentan en el divisor.',{d:'sucio',v:'round(sucio["precio"].mean(),2)==5.17'})]},
  {n:'Duplicados y tipos',e:[
   T('Repetidos y disfrazados','`drop_duplicates()` quita filas repetidas. `astype` cambia el tipo, por ejemplo de texto a número.','sucio.drop_duplicates()\npd.Series(["1", "2"]).astype(int)',{d:'sucio'}),
   R('Toca las filas que quedan','sucio.drop_duplicates()',[0,1,2,4],'La fila 3 repite la 1. Se conserva la primera aparición.',{d:'sucio'}),
+  N('Números que son texto','Si los números están guardados como texto, `sum()` los pega en vez de sumarlos: `"5"` y `"6"` dan `"56"`. Con `astype(int)` ya dan 11.','pd.Series(["5", "6"]).sum()\npd.Series(["5", "6"]).astype(int).sum()'),
   C('¿Qué da `pd.Series(["1", "2"]).sum()`?',['`"12"`','`3`','`NaN`'],'Son textos, así que se pegan. Conviértelos antes con `astype(int)`.',{v:'pd.Series(["1","2"]).sum()=="12"'}),
+  N('Cuando un texto no es un número','`pd.to_numeric` convierte texto en números. Si algo no se puede convertir, da error. Con `errors="coerce"` pone un `NaN` y sigue.','pd.to_numeric(pd.Series(["3", "?"]), errors="coerce")'),
   F('Convierte texto a número y deja `NaN` donde no se pueda','pd.to_numeric(serie, errors=___)',['"coerce"','"ignore"','"raise"'],'`"coerce"` cambia lo imposible por `NaN` en lugar de fallar.'),
+  N('Fechas de verdad','Las fechas de un archivo suelen llegar como texto. `pd.to_datetime` las convierte en fechas, y así puedes ordenarlas o sacar el mes.','pd.to_datetime("2026-03-15")'),
   M('Empareja cada problema con su solución',[['fila repetida','drop_duplicates'],['hueco','fillna'],['número como texto','astype'],['fecha como texto','pd.to_datetime']],'Buena parte de la limpieza diaria cabe en estas cuatro.'),
   W('Quita las filas repetidas de `sucio`',['sucio.drop_duplicates()','sucio.drop_duplicates(keep="first")','sucio[~sucio.duplicated()]'],'Devuelve una copia: guárdala si la quieres conservar.',{d:'sucio'})]}]},
 {n:'Resumir y unir',p:'Estadísticas, grupos y tablas combinadas',c:'#960a3e',l:[
  {n:'Estadísticas',e:[
   T('De muchas filas a un número','`sum`, `mean`, `max` y `min` resumen una columna. `value_counts()` cuenta cuántas veces sale cada valor.','df["kilos"].sum()\ndf["ciudad"].value_counts()',{d:'df'}),
   C('¿Cuánto da `df["kilos"].sum()`?',['`117`','`107`','`5`'],'12 + 40 + 15 + 30 + 20 = 117.',{d:'df',v:'df["kilos"].sum()==117'}),
+  N('Contar valores distintos','`nunique()` dice cuántos valores distintos hay, sin contar las repeticiones. `unique()` te los enseña.','df["fruta"].nunique()\ndf["fruta"].unique()',{d:'df'}),
   C('¿Cuánto da `df["ciudad"].nunique()`?',['`4`','`5`','`2`'],'Lleida se repite, así que hay 4 ciudades distintas.',{d:'df',v:'df["ciudad"].nunique()==4'}),
   B('Cuenta las filas de cada ciudad','df["ciudad"].value_counts()',['df','["ciudad"]','.value_counts','()'],['.sum','.unique'],'El valor más frecuente aparece primero.',{d:'df'}),
+  N('¿En qué fila está el máximo?','`max()` da el valor más alto. `idxmax()` da la etiqueta de la fila donde está. Aquí: 40 y 1.','df["kilos"].max()\ndf["kilos"].idxmax()',{d:'df'}),
   C('¿Qué devuelve `df["precio"].idxmax()`?',['`0`, la etiqueta de la fila','`8.5`, el precio','`"frambuesa"`'],'Da la etiqueta donde está el máximo. Para ver la fila, usa `df.loc[...]`.',{d:'df',v:'df["precio"].idxmax()==0'}),
   W('Calcula la media de `precio`',['df["precio"].mean()','df.precio.mean()','df.loc[:,"precio"].mean()'],'El resultado es 4.0.',{d:'df'})]},
  {n:'Agrupar',e:[
   T('Separar, calcular, juntar','`groupby` separa las filas por un valor, calcula en cada grupo y junta los resultados.','ventas.groupby("tienda")["kilos"].sum()',{d:'ventas'}),
   C('¿Cuántos kilos suma la tienda Norte?',['`20`','`14`','`34`'],'10 + 4 + 6 = 20. La tienda Sur suma 14.',{d:'ventas',c:'ventas.groupby("tienda")["kilos"].sum()',v:'ventas.groupby("tienda")["kilos"].sum()["Norte"]==20'}),
   B('Suma los kilos de cada fruta','ventas.groupby("fruta")["kilos"].sum()',['ventas','.groupby','(','"fruta"',')','["kilos"]','.sum','()'],['"tienda"'],'Grupo, columna y cálculo: siempre en ese orden.',{d:'ventas'}),
+  N('Una fila por grupo','El resultado tiene una fila por cada valor distinto. Aquí hay dos tiendas, así que salen dos filas.','ventas.groupby("tienda")["kilos"].sum()',{d:'ventas'}),
   C('¿Cuántas filas tiene el resultado de agrupar por `fruta`?',['3','5','2'],'Una por cada valor distinto: frambuesa, kiwi y mango.',{d:'ventas',v:'len(ventas.groupby("fruta")["kilos"].sum())==3'}),
+  N('Varios cálculos a la vez','`agg` recibe una lista con los cálculos que quieres y crea una columna para cada uno.','ventas.groupby("fruta")["kilos"].agg(["min", "max"])',{d:'ventas'}),
   F('Pide varios cálculos a la vez','ventas.groupby("tienda")["kilos"].___(["sum", "mean"])',['agg','sum','apply_all'],'`agg` acepta una lista de cálculos y crea una columna para cada uno.',{d:'ventas'}),
   W('Media de `kilos` por `tienda` en `ventas`',['ventas.groupby("tienda")["kilos"].mean()','ventas.groupby("tienda").kilos.mean()','ventas.groupby(["tienda"])["kilos"].mean()','ventas.groupby(by="tienda")["kilos"].mean()','ventas.groupby("tienda")["kilos"].agg("mean")','ventas.groupby("tienda")["kilos"].agg(["mean"])','ventas.groupby("tienda")[["kilos"]].mean()','ventas.groupby(by="tienda").kilos.mean()','ventas.groupby(["tienda"]).kilos.mean()','ventas.groupby(["tienda"])[["kilos"]].mean()'],'Cambia `sum` por `mean` y el resto queda igual.',{d:'ventas'})]},
  {n:'Unir tablas',e:[
   T('Merge junta por una clave','`merge` busca el mismo valor en las dos tablas. Por defecto (`inner`) solo quedan las claves que están en ambas.','ventas.merge(origen, on="fruta", how="left")',{d:'origen'}),
   B('Une `ventas` con `origen` por `fruta`','ventas.merge(origen, on="fruta")',['ventas','.merge','(','origen',',','on','=','"fruta"',')'],['.concat'],'`on` indica la columna que comparten.',{d:'ventas'}),
   R('Toca las filas de `ventas` que sobreviven','ventas.merge(origen, on="fruta")',[0,1,2,3],'El kiwi no está en `origen`, así que el `inner` lo descarta.',{d:'ventas',d2:'origen',src:1}),
+  N('Que no se pierda ninguna fila','`how` decide qué filas se quedan. Con `how="left"` siguen todas las de la primera tabla; si una no tiene pareja, sus datos nuevos salen como `NaN`.','ventas.merge(origen, on="fruta", how="left")',{d:'ventas',d2:'origen'}),
   F('Conserva todas las filas de `ventas`','ventas.merge(origen, on="fruta", how=___)',['"left"','"inner"','"right"'],'`left` conserva toda la tabla de la izquierda y pone `NaN` donde no hay pareja.',{d:'ventas',d2:'origen'}),
+  N('Apilar en vez de cruzar','`pd.concat` pone una tabla debajo de otra. Sirve cuando tienen las mismas columnas, por ejemplo los datos de enero y los de febrero.','pd.concat([df, df])',{d:'df'}),
   C('¿Qué hace `pd.concat([a, b])`?',['Apila las filas de `a` y `b`','Las une por una clave','Las compara'],'`concat` apila tablas; `merge` cruza por valores.',{v:'len(pd.concat([df,df]))==10'}),
+  N('Leer y guardar archivos','`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.','df = pd.read_csv("datos.csv")\ndf.to_csv("limpio.csv")'),
   M('Empareja entrada y salida',[['pd.read_csv()','leer un CSV'],['df.to_csv()','guardar un CSV'],['pd.read_excel()','leer un Excel'],['pd.merge()','cruzar tablas']],'Leer, limpiar, resumir y guardar: ya conoces el flujo completo.')]}]}
 ];
+// N = explicación que va justo antes de la pregunta que la necesita. El progreso guardado usa la posición de cada
+// ejercicio, así que las N se guardan al final de la lista y l.o lleva el orden en que se muestran.
+for(const u of UNITS_ES)for(const l of u.l){const e=[...l.e.filter(x=>!x.intro),...l.e.filter(x=>x.intro)];l.o=l.e.map(x=>e.indexOf(x));l.e=e}
 const CHEAT_ES=[
 ['Crear y mirar',[['pd.DataFrame({"a": [1, 2]})','Crea una tabla desde un diccionario'],['df.head(3)','Primeras 3 filas'],['df.shape','(filas, columnas)'],['df.info()','Columnas, tipos y no nulos'],['df.describe()','Estadísticas de las columnas numéricas'],['pd.read_csv("datos.csv")','Lee un archivo CSV'],['df.to_csv("salida.csv", index=False)','Guarda sin la columna de índice']]],
 ['Elegir y filtrar',[['df["a"]','Una columna, como Series'],['df[["a", "b"]]','Varias columnas, como DataFrame'],['df.iloc[0:3]','Por posición, sin incluir el final'],['df.loc[0:3, "a"]','Por etiqueta, incluido el final'],['df[df["a"] > 3]','Filas que cumplen una condición'],['df[(c1) & (c2)]','Dos condiciones a la vez; usa | para «o»'],['df["a"].isin([1, 2])','Está en la lista'],['df["a"].str.contains("x")','Contiene un texto'],['df.query("a > 3 and b < 5")','Filtro escrito como texto']]],
@@ -394,6 +436,80 @@ const CODE_EN={
 "limpio":"clean"
 };
 const EN={
+"La tabla se llama DataFrame":"The table is called a DataFrame",
+"Una tabla completa, con sus filas y columnas, es un `DataFrame`. Lo normal es guardarla con el nombre `df`.":"A whole table, with its rows and columns, is a `DataFrame`. People usually store it under the name `df`.",
+"Cada columna es una Series":"Each column is a Series",
+"Si sacas una sola columna de la tabla, obtienes una `Series`: los valores de esa columna, uno por fila.":"If you take a single column out of the table, you get a `Series`: the values in that column, one per row.",
+"Las filas tienen etiqueta":"Rows have labels",
+"Los números de la izquierda (0, 1, 2…) forman el `Index`. Son las etiquetas que identifican cada fila.":"The numbers on the left (0, 1, 2…) make up the `Index`. They are the labels that identify each row.",
+"Se cuenta desde 0":"Counting starts at 0",
+"Si no indicas un índice, pandas numera las filas por ti: 0, 1, 2… La primera es la 0, no la 1.":"If you don’t set an index, pandas numbers the rows for you: 0, 1, 2… The first one is 0, not 1.",
+"Todas las listas miden lo mismo":"All lists have the same length",
+"Cada columna necesita un valor por fila. Si a una lista le faltan valores, pandas no los inventa: se detiene y da un error.":"Each column needs one value per row. If a list is missing values, pandas doesn’t make them up: it stops with an error.",
+"El principio y el final":"The top and the bottom",
+"`head(3)` enseña las 3 primeras filas y `tail(3)`, las 3 últimas. Si no pones número, salen 5.":"`head(3)` shows the first 3 rows and `tail(3)` shows the last 3. Without a number, you get 5.",
+"Cuatro formas de conocer tus datos":"Four ways to get to know your data",
+"`columns` da los nombres de las columnas y `dtypes`, el tipo de cada una. `describe()` calcula estadísticas. `info()` hace un resumen y cuenta los valores que no faltan.":"`columns` gives the column names and `dtypes` gives the type of each one. `describe()` calculates statistics. `info()` gives a summary and counts the values that aren’t missing.",
+"El nombre tiene que ser exacto":"The name must be exact",
+"pandas distingue mayúsculas de minúsculas. Si pides una columna que no existe, da un `KeyError`.":"pandas tells uppercase and lowercase apart. If you ask for a column that doesn’t exist, you get a `KeyError`.",
+"Contar desde el final":"Counting from the end",
+"Los números negativos cuentan hacia atrás: `-1` es la última fila y `-2`, la penúltima. El doble corchete hace que el resultado siga siendo una tabla.":"Negative numbers count backwards: `-1` is the last row and `-2` is the one before it. Double brackets keep the result as a table.",
+"Fila y columna a la vez":"Row and column together",
+"Con dos números obtienes una celda: primero la fila y después la columna. Este ejemplo da `\"Huelva\"`, porque las columnas también se cuentan desde 0.":"With two numbers you get one cell: the row first, then the column. This example gives `\"Huelva\"`, because columns are counted from 0 too.",
+"Tramos abiertos":"Open-ended slices",
+"Si dejas vacío un lado del tramo, llega hasta el borde. `:2` son las 2 primeras filas y `2:` va desde la posición 2 hasta el final.":"If you leave one side of the slice empty, it runs to the edge. `:2` is the first 2 rows and `2:` goes from position 2 to the end.",
+"Los dos puntos lo piden todo":"A colon asks for everything",
+"Un `:` solo significa «todo». Antes de la coma, pide todas las filas. Después de la coma, todas las columnas.":"A `:` on its own means “everything”. Before the comma, it asks for all the rows. After the comma, all the columns.",
+"Los signos para comparar":"Comparison signs",
+"`==` pregunta si dos valores son iguales; un solo `=` sirve para guardar. También tienes `!=` (distinto), `<`, `>`, `<=` y `>=`.":"`==` asks whether two values are equal; a single `=` is for storing. You also have `!=` (not equal), `<`, `>`, `<=` and `>=`.",
+"Con «o» basta una":"With “or”, one is enough",
+"Con `&` la fila tiene que cumplir las dos condiciones. Con `|` le basta con cumplir una.":"With `&` the row has to meet both conditions. With `|` meeting one is enough.",
+"Dale la vuelta al filtro":"Flip the filter",
+"`~` cambia cada `True` por `False` y al revés, así que te quedas con las filas que no cumplen la condición.":"`~` turns every `True` into `False` and the other way round, so you keep the rows that don’t meet the condition.",
+"Entre dos valores":"Between two values",
+"`between(a, b)` deja pasar los valores que van de `a` a `b`, con los dos extremos incluidos.":"`between(a, b)` lets through the values from `a` to `b`, including both ends.",
+"El filtro como una frase":"The filter as a sentence",
+"`query` recibe la condición como texto. Los nombres de columna van sin corchetes ni comillas, y puedes usar `and` y `or`.":"`query` takes the condition as text. Column names go without brackets or quotes, and you can use `and` and `or`.",
+"Un número para toda la columna":"One number for the whole column",
+"Si operas con un solo número, se aplica a todas las filas. Para subir un 20 %, multiplica por 1.20: el 1 es lo que ya había y el 0.20, la subida.":"If you use a single number, it applies to every row. To raise by 20%, multiply by 1.20: the 1 is what you already had and the 0.20 is the increase.",
+"Para los textos, .str delante":"For text, .str comes first",
+"Para cambiar textos, escribe `.str` y después la función. `lower()` pasa a minúsculas y `upper()`, a mayúsculas.":"To change text, write `.str` and then the function. `lower()` makes it lowercase and `upper()` makes it uppercase.",
+"drop también quita filas":"drop removes rows too",
+"Con `columns=` indicas qué columnas quitar. Con `index=`, la etiqueta de las filas que sobran.":"With `columns=` you say which columns to remove. With `index=`, the labels of the rows you don’t want.",
+"Cambiar las etiquetas":"Changing the labels",
+"`set_index` usa una columna como etiquetas de las filas. `reset_index` vuelve a numerarlas desde 0.":"`set_index` uses a column as the row labels. `reset_index` numbers them from 0 again.",
+"Los más altos, de una vez":"The highest, in one go",
+"`nlargest(3, \"kilos\")` da las 3 filas con más kilos. `nsmallest` da las que tienen menos.":"`nlargest(3, \"kilos\")` gives the 3 rows with the most kilos. `nsmallest` gives the ones with the fewest.",
+"La etiqueta viaja con su fila":"The label travels with its row",
+"Al ordenar, las filas cambian de sitio, pero cada una lleva consigo su etiqueta. Por eso el índice puede quedar como 1, 3, 4, 2, 0.":"When you sort, rows move around, but each one takes its label along. That’s why the index can end up as 1, 3, 4, 2, 0.",
+"Ver las filas con huecos":"See the rows with missing values",
+"`isna()` da `True` donde falta el dato. Ponlo entre corchetes, como cualquier filtro, y verás solo esas filas.":"`isna()` gives `True` where the value is missing. Put it in brackets, like any filter, and you’ll see only those rows.",
+"NaN no es igual a nada":"NaN isn’t equal to anything",
+"En Python, el hueco se escribe `np.nan`. Compararlo con `==` siempre da `False`, incluso consigo mismo. Por eso existe `isna()`.":"In Python, a missing value is written `np.nan`. Comparing it with `==` always gives `False`, even with itself. That’s why `isna()` exists.",
+"Mirar solo una columna":"Check just one column",
+"`dropna()` revisa la fila entera. Con `subset` le dices en qué columnas fijarse; los huecos de las demás no cuentan.":"`dropna()` checks the whole row. With `subset` you tell it which columns to look at; gaps in the others don’t count.",
+"La media se salta los huecos":"The mean skips missing values",
+"`mean()` suma los valores que hay y divide entre cuántos son, sin contar los huecos. Se usa mucho como valor de relleno.":"`mean()` adds up the values that are there and divides by how many there are, ignoring the missing ones. It’s often used to fill gaps.",
+"Números que son texto":"Numbers stored as text",
+"Si los números están guardados como texto, `sum()` los pega en vez de sumarlos: `\"5\"` y `\"6\"` dan `\"56\"`. Con `astype(int)` ya dan 11.":"If numbers are stored as text, `sum()` joins them instead of adding them: `\"5\"` and `\"6\"` give `\"56\"`. With `astype(int)` they give 11.",
+"Cuando un texto no es un número":"When some text isn’t a number",
+"`pd.to_numeric` convierte texto en números. Si algo no se puede convertir, da error. Con `errors=\"coerce\"` pone un `NaN` y sigue.":"`pd.to_numeric` turns text into numbers. If something can’t be converted, it fails. With `errors=\"coerce\"` it puts a `NaN` there and carries on.",
+"Fechas de verdad":"Real dates",
+"Las fechas de un archivo suelen llegar como texto. `pd.to_datetime` las convierte en fechas, y así puedes ordenarlas o sacar el mes.":"Dates in a file usually arrive as text. `pd.to_datetime` turns them into dates, so you can sort them or get the month.",
+"Contar valores distintos":"Count distinct values",
+"`nunique()` dice cuántos valores distintos hay, sin contar las repeticiones. `unique()` te los enseña.":"`nunique()` tells you how many distinct values there are, ignoring repeats. `unique()` shows them to you.",
+"¿En qué fila está el máximo?":"Which row has the maximum?",
+"`max()` da el valor más alto. `idxmax()` da la etiqueta de la fila donde está. Aquí: 40 y 1.":"`max()` gives the highest value. `idxmax()` gives the label of the row where it is. Here: 40 and 1.",
+"Una fila por grupo":"One row per group",
+"El resultado tiene una fila por cada valor distinto. Aquí hay dos tiendas, así que salen dos filas.":"The result has one row for each distinct value. There are two stores here, so you get two rows.",
+"Varios cálculos a la vez":"Several calculations at once",
+"`agg` recibe una lista con los cálculos que quieres y crea una columna para cada uno.":"`agg` takes a list of the calculations you want and creates a column for each one.",
+"Que no se pierda ninguna fila":"Don’t lose any rows",
+"`how` decide qué filas se quedan. Con `how=\"left\"` siguen todas las de la primera tabla; si una no tiene pareja, sus datos nuevos salen como `NaN`.":"`how` decides which rows stay. With `how=\"left\"` you keep every row from the first table; if one has no match, its new values are `NaN`.",
+"Apilar en vez de cruzar":"Stacking instead of matching",
+"`pd.concat` pone una tabla debajo de otra. Sirve cuando tienen las mismas columnas, por ejemplo los datos de enero y los de febrero.":"`pd.concat` puts one table below another. It’s useful when they have the same columns, such as January’s data and February’s.",
+"Leer y guardar archivos":"Reading and saving files",
+"`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.":"`pd.read_csv` and `pd.read_excel` read files, and `to_csv` saves your table. Also, `pd.merge(a, b)` does the same as `a.merge(b)`.",
 "estadísticas":"statistics",
 "Primeros brotes":"First shoots",
 "Importa pandas y crea tu primera tabla":"Import pandas and create your first table",
@@ -789,14 +905,14 @@ const UI_EN={
 "¡Hola otra vez!":"Hello again!",
 "Soy Loc, tu panda":"I’m Loc, your panda",
 "Seguimos con «{0}», de {1}.":"Next up: “{0}”, from {1}.",
-"Te enseño pandas en lecciones de 6 pasos.":"I’ll teach you pandas in 6-step lessons.",
+"Te enseño pandas paso a paso: primero te lo explico y después lo practicas.":"I’ll teach you pandas step by step: first I explain it, then you practice it.",
 "Has terminado el camino. Nos vemos en el Lab.":"You finished the path. See you in the Lab.",
 "Continuar":"Continue",
 "Empezar a aprender":"Start learning",
 "Repaso de la unidad":"Unit review",
 "Sin fallos":"No mistakes",
 "Completada":"Completed",
-"6 pasos":"6 steps",
+"{0} pasos":"{0} steps",
 "Bloqueada":"Locked",
 "Empezar":"Start",
 "Cosecha completa":"Harvest complete",
@@ -864,6 +980,80 @@ const UI_EN={
 /* ===== RUSO =====
    Mismas claves que el inglés. El código y las tablas van en inglés, para no cambiar de teclado al escribir. */
 const RU={
+"La tabla se llama DataFrame":"Таблица называется DataFrame",
+"Una tabla completa, con sus filas y columnas, es un `DataFrame`. Lo normal es guardarla con el nombre `df`.":"Целая таблица со строками и столбцами — это `DataFrame`. Обычно её сохраняют под именем `df`.",
+"Cada columna es una Series":"Каждый столбец — это Series",
+"Si sacas una sola columna de la tabla, obtienes una `Series`: los valores de esa columna, uno por fila.":"Если взять из таблицы один столбец, получится `Series`: значения этого столбца, по одному на строку.",
+"Las filas tienen etiqueta":"У строк есть метки",
+"Los números de la izquierda (0, 1, 2…) forman el `Index`. Son las etiquetas que identifican cada fila.":"Числа слева (0, 1, 2…) образуют `Index`. Это метки, по которым различают строки.",
+"Se cuenta desde 0":"Счёт начинается с 0",
+"Si no indicas un índice, pandas numera las filas por ti: 0, 1, 2… La primera es la 0, no la 1.":"Если не задать индекс, pandas сам пронумерует строки: 0, 1, 2… Первая строка — 0, а не 1.",
+"Todas las listas miden lo mismo":"Все списки одной длины",
+"Cada columna necesita un valor por fila. Si a una lista le faltan valores, pandas no los inventa: se detiene y da un error.":"В каждом столбце нужно по одному значению на строку. Если в списке не хватает значений, pandas их не придумывает: он останавливается с ошибкой.",
+"El principio y el final":"Начало и конец",
+"`head(3)` enseña las 3 primeras filas y `tail(3)`, las 3 últimas. Si no pones número, salen 5.":"`head(3)` показывает первые 3 строки, а `tail(3)` — последние 3. Без числа выводится 5 строк.",
+"Cuatro formas de conocer tus datos":"Четыре способа узнать свои данные",
+"`columns` da los nombres de las columnas y `dtypes`, el tipo de cada una. `describe()` calcula estadísticas. `info()` hace un resumen y cuenta los valores que no faltan.":"`columns` даёт имена столбцов, `dtypes` — тип каждого. `describe()` считает статистику. `info()` показывает сводку и число непустых значений.",
+"El nombre tiene que ser exacto":"Имя должно совпадать точно",
+"pandas distingue mayúsculas de minúsculas. Si pides una columna que no existe, da un `KeyError`.":"pandas различает заглавные и строчные буквы. Если запросить столбец, которого нет, будет ошибка `KeyError`.",
+"Contar desde el final":"Счёт с конца",
+"Los números negativos cuentan hacia atrás: `-1` es la última fila y `-2`, la penúltima. El doble corchete hace que el resultado siga siendo una tabla.":"Отрицательные числа считают с конца: `-1` — последняя строка, `-2` — предпоследняя. С двойными скобками результат остаётся таблицей.",
+"Fila y columna a la vez":"Строка и столбец сразу",
+"Con dos números obtienes una celda: primero la fila y después la columna. Este ejemplo da `\"Huelva\"`, porque las columnas también se cuentan desde 0.":"Два числа дают одну ячейку: сначала строка, потом столбец. Этот пример вернёт `\"Huelva\"`, ведь столбцы тоже считаются с 0.",
+"Tramos abiertos":"Открытые срезы",
+"Si dejas vacío un lado del tramo, llega hasta el borde. `:2` son las 2 primeras filas y `2:` va desde la posición 2 hasta el final.":"Если оставить одну сторону среза пустой, он дойдёт до края. `:2` — первые 2 строки, `2:` — от позиции 2 до конца.",
+"Los dos puntos lo piden todo":"Двоеточие означает «всё»",
+"Un `:` solo significa «todo». Antes de la coma, pide todas las filas. Después de la coma, todas las columnas.":"Одно `:` значит «всё». До запятой это все строки, после запятой — все столбцы.",
+"Los signos para comparar":"Знаки сравнения",
+"`==` pregunta si dos valores son iguales; un solo `=` sirve para guardar. También tienes `!=` (distinto), `<`, `>`, `<=` y `>=`.":"`==` проверяет, равны ли два значения, а одиночное `=` сохраняет. Ещё есть `!=` (не равно), `<`, `>`, `<=` и `>=`.",
+"Con «o» basta una":"С «или» хватит одного",
+"Con `&` la fila tiene que cumplir las dos condiciones. Con `|` le basta con cumplir una.":"С `&` строка должна пройти оба условия. С `|` достаточно одного.",
+"Dale la vuelta al filtro":"Переверни фильтр",
+"`~` cambia cada `True` por `False` y al revés, así que te quedas con las filas que no cumplen la condición.":"`~` меняет `True` на `False` и наоборот, поэтому остаются строки, которые не проходят условие.",
+"Entre dos valores":"Между двумя значениями",
+"`between(a, b)` deja pasar los valores que van de `a` a `b`, con los dos extremos incluidos.":"`between(a, b)` пропускает значения от `a` до `b`, включая обе границы.",
+"El filtro como una frase":"Фильтр в виде фразы",
+"`query` recibe la condición como texto. Los nombres de columna van sin corchetes ni comillas, y puedes usar `and` y `or`.":"`query` принимает условие в виде текста. Имена столбцов пишутся без скобок и кавычек, можно использовать `and` и `or`.",
+"Un número para toda la columna":"Одно число на весь столбец",
+"Si operas con un solo número, se aplica a todas las filas. Para subir un 20 %, multiplica por 1.20: el 1 es lo que ya había y el 0.20, la subida.":"Если использовать одно число, оно применится к каждой строке. Чтобы поднять на 20%, умножь на 1.20: 1 — то, что уже было, а 0.20 — прибавка.",
+"Para los textos, .str delante":"Для текста сначала .str",
+"Para cambiar textos, escribe `.str` y después la función. `lower()` pasa a minúsculas y `upper()`, a mayúsculas.":"Чтобы изменить текст, напиши `.str`, а затем функцию. `lower()` делает буквы строчными, `upper()` — заглавными.",
+"drop también quita filas":"drop удаляет и строки",
+"Con `columns=` indicas qué columnas quitar. Con `index=`, la etiqueta de las filas que sobran.":"В `columns=` указывают, какие столбцы удалить. В `index=` — метки ненужных строк.",
+"Cambiar las etiquetas":"Меняем метки",
+"`set_index` usa una columna como etiquetas de las filas. `reset_index` vuelve a numerarlas desde 0.":"`set_index` делает столбец метками строк. `reset_index` снова нумерует их с 0.",
+"Los más altos, de una vez":"Самые большие сразу",
+"`nlargest(3, \"kilos\")` da las 3 filas con más kilos. `nsmallest` da las que tienen menos.":"`nlargest(3, \"kilos\")` даёт 3 строки с самым большим `kilos`. `nsmallest` — с самым маленьким.",
+"La etiqueta viaja con su fila":"Метка идёт вместе со строкой",
+"Al ordenar, las filas cambian de sitio, pero cada una lleva consigo su etiqueta. Por eso el índice puede quedar como 1, 3, 4, 2, 0.":"При сортировке строки меняются местами, но каждая забирает свою метку с собой. Поэтому индекс может стать таким: 1, 3, 4, 2, 0.",
+"Ver las filas con huecos":"Строки с пропусками",
+"`isna()` da `True` donde falta el dato. Ponlo entre corchetes, como cualquier filtro, y verás solo esas filas.":"`isna()` даёт `True` там, где нет значения. Поставь его в скобки, как обычный фильтр, и увидишь только эти строки.",
+"NaN no es igual a nada":"NaN ничему не равен",
+"En Python, el hueco se escribe `np.nan`. Compararlo con `==` siempre da `False`, incluso consigo mismo. Por eso existe `isna()`.":"В Python пропуск записывают как `np.nan`. Сравнение через `==` всегда даёт `False`, даже с самим собой. Для этого и нужен `isna()`.",
+"Mirar solo una columna":"Смотрим на один столбец",
+"`dropna()` revisa la fila entera. Con `subset` le dices en qué columnas fijarse; los huecos de las demás no cuentan.":"`dropna()` проверяет всю строку. В `subset` указывают, на какие столбцы смотреть: пропуски в остальных не учитываются.",
+"La media se salta los huecos":"Среднее не учитывает пропуски",
+"`mean()` suma los valores que hay y divide entre cuántos son, sin contar los huecos. Se usa mucho como valor de relleno.":"`mean()` складывает имеющиеся значения и делит на их количество, пропуски не считаются. Средним часто заполняют пропуски.",
+"Números que son texto":"Числа в виде текста",
+"Si los números están guardados como texto, `sum()` los pega en vez de sumarlos: `\"5\"` y `\"6\"` dan `\"56\"`. Con `astype(int)` ya dan 11.":"Если числа хранятся как текст, `sum()` склеивает их, а не складывает: `\"5\"` и `\"6\"` дают `\"56\"`. С `astype(int)` получится 11.",
+"Cuando un texto no es un número":"Когда текст — не число",
+"`pd.to_numeric` convierte texto en números. Si algo no se puede convertir, da error. Con `errors=\"coerce\"` pone un `NaN` y sigue.":"`pd.to_numeric` превращает текст в числа. Если что-то преобразовать нельзя, будет ошибка. С `errors=\"coerce\"` там появится `NaN`, и работа продолжится.",
+"Fechas de verdad":"Настоящие даты",
+"Las fechas de un archivo suelen llegar como texto. `pd.to_datetime` las convierte en fechas, y así puedes ordenarlas o sacar el mes.":"Даты из файла обычно приходят как текст. `pd.to_datetime` превращает их в даты: их можно сортировать и доставать из них месяц.",
+"Contar valores distintos":"Сколько разных значений",
+"`nunique()` dice cuántos valores distintos hay, sin contar las repeticiones. `unique()` te los enseña.":"`nunique()` говорит, сколько разных значений, без повторов. `unique()` показывает сами значения.",
+"¿En qué fila está el máximo?":"В какой строке максимум?",
+"`max()` da el valor más alto. `idxmax()` da la etiqueta de la fila donde está. Aquí: 40 y 1.":"`max()` даёт самое большое значение. `idxmax()` — метку строки, где оно находится. Здесь это 40 и 1.",
+"Una fila por grupo":"Одна строка на группу",
+"El resultado tiene una fila por cada valor distinto. Aquí hay dos tiendas, así que salen dos filas.":"В результате по одной строке на каждое разное значение. Здесь два магазина, значит, будет две строки.",
+"Varios cálculos a la vez":"Несколько вычислений сразу",
+"`agg` recibe una lista con los cálculos que quieres y crea una columna para cada uno.":"`agg` принимает список нужных вычислений и создаёт по столбцу для каждого.",
+"Que no se pierda ninguna fila":"Чтобы не потерять строки",
+"`how` decide qué filas se quedan. Con `how=\"left\"` siguen todas las de la primera tabla; si una no tiene pareja, sus datos nuevos salen como `NaN`.":"`how` решает, какие строки останутся. С `how=\"left\"` сохраняются все строки первой таблицы; если пары нет, новые значения будут `NaN`.",
+"Apilar en vez de cruzar":"Складываем друг под друга",
+"`pd.concat` pone una tabla debajo de otra. Sirve cuando tienen las mismas columnas, por ejemplo los datos de enero y los de febrero.":"`pd.concat` ставит одну таблицу под другую. Это удобно, когда столбцы одинаковые, например данные за январь и за февраль.",
+"Leer y guardar archivos":"Чтение и сохранение файлов",
+"`pd.read_csv` y `pd.read_excel` leen archivos, y `to_csv` guarda tu tabla. Además, `pd.merge(a, b)` hace lo mismo que `a.merge(b)`.":"`pd.read_csv` и `pd.read_excel` читают файлы, а `to_csv` сохраняет таблицу. Ещё `pd.merge(a, b)` делает то же, что `a.merge(b)`.",
 "Primeros brotes":"Первые ростки",
 "Importa pandas y crea tu primera tabla":"Импортируй pandas и создай первую таблицу",
 "Hola, pandas":"Привет, pandas",
@@ -1252,14 +1442,14 @@ const UI_RU={
 "¡Hola otra vez!":"Снова привет!",
 "Soy Loc, tu panda":"Я Loc, твоя панда",
 "Seguimos con «{0}», de {1}.":"Дальше: «{0}» из раздела «{1}».",
-"Te enseño pandas en lecciones de 6 pasos.":"Учу pandas в уроках по 6 шагов.",
+"Te enseño pandas paso a paso: primero te lo explico y después lo practicas.":"Учу pandas шаг за шагом: сначала объясняю, потом практикуемся.",
 "Has terminado el camino. Nos vemos en el Lab.":"Путь пройден. Увидимся в лаборатории.",
 "Continuar":"Дальше",
 "Empezar a aprender":"Начать учиться",
 "Repaso de la unidad":"Повтор раздела",
 "Sin fallos":"Без ошибок",
 "Completada":"Пройдено",
-"6 pasos":"6 шагов",
+"{0} pasos":"{0} шагов",
 "Bloqueada":"Закрыто",
 "Empezar":"Начать",
 "Cosecha completa":"Урожай собран",
@@ -1441,13 +1631,13 @@ function shell(){
 }
 function path(){
   const cur=nextId(),c=flat.find(x=>x.id===cur),half=lastRun();
-  return `<section class="hero"><svg class="hill" viewBox="0 0 600 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40Q170 4 340 30T600 16V78H0Z" fill="#cf1259"/></svg>${loc(cur?'eat':'yay').replace('<svg ','<svg class="big" ')}${half?`<h1>${t('¿Seguimos donde lo dejaste?')}</h1><p>${t('Vas por el paso {0} de {1} en «{2}».',...paso(run_(half)),nm(flat.find(x=>x.id===half)))}</p><button class="btn" data-resume="${half}">${t('Seguir')}</button><button class="btn alt" data-fresh="${half}">${t('Empezar de cero')}</button>`:`<h1>${t(S.xp?'¡Hola otra vez!':'Soy Loc, tu panda')}</h1><p>${c?(S.xp?t('Seguimos con «{0}», de {1}.',nm(c),UNITS[c.u].n):t('Te enseño pandas en lecciones de 6 pasos.')):t('Has terminado el camino. Nos vemos en el Lab.')}</p>${c?`<button class="btn" data-les="${cur}">${t(S.xp?'Continuar':'Empezar a aprender')}</button>`:''}`}</section>`+UNITS.map((u,i)=>{
+  return `<section class="hero"><svg class="hill" viewBox="0 0 600 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40Q170 4 340 30T600 16V78H0Z" fill="#cf1259"/></svg>${loc(cur?'eat':'yay').replace('<svg ','<svg class="big" ')}${half?`<h1>${t('¿Seguimos donde lo dejaste?')}</h1><p>${t('Vas por el paso {0} de {1} en «{2}».',...paso(run_(half)),nm(flat.find(x=>x.id===half)))}</p><button class="btn" data-resume="${half}">${t('Seguir')}</button><button class="btn alt" data-fresh="${half}">${t('Empezar de cero')}</button>`:`<h1>${t(S.xp?'¡Hola otra vez!':'Soy Loc, tu panda')}</h1><p>${c?(S.xp?t('Seguimos con «{0}», de {1}.',nm(c),UNITS[c.u].n):t('Te enseño pandas paso a paso: primero te lo explico y después lo practicas.')):t('Has terminado el camino. Nos vemos en el Lab.')}</p>${c?`<button class="btn" data-les="${cur}">${t(S.xp?'Continuar':'Empezar a aprender')}</button>`:''}`}</section>`+UNITS.map((u,i)=>{
     const ns=flat.filter(x=>x.u==i),H=138,h=ns.length*H,P=ns.map((n,k)=>[k%2?73:27,k*H+H/2]);
     let d=`M50 0`,py=0,px=50;for(const [x,y] of P){d+=` C${px} ${(py+y)/2} ${x} ${(py+y)/2} ${x} ${y}`;px=x;py=y}d+=` C${px} ${py+40} 50 ${h-30} 50 ${h}`;
     return `<section class="unit"><div class="ban" style="background:${u.c}"><h2>${u.n}</h2><p>${u.p}</p>${i+'-r' in S.done?`<button class="btn alt" data-prac="${i}-p" aria-label="${t('Practicar')}: ${u.n}">${t('Practicar')}</button>`:''}${loc(i%2?'ok':'yay',1)}</div><div class="cane" style="height:${h}px"><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#8fbf8a" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`+
     ns.map((n,k)=>{const dn=n.id in S.done,on=open_(n.id),[x,y]=P[k],now=n.id===cur;
       const badge=dn?`<circle cx="80" cy="90" r="15" fill="${S.done[n.id]==100?'#ffb81c':'#1f7a3f'}" stroke="#fff" stroke-width="4"/><path d="M73 90l5 5 9-10" stroke="${S.done[n.id]==100?'#35102f':'#fff'}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:'';
-      const sub=t(n.rev?'Repaso de la unidad':dn?(S.done[n.id]==100?'Sin fallos':'Completada'):on?'6 pasos':'Bloqueada'),hr=on&&run_(n.id);
+      const sub=t(n.rev?'Repaso de la unidad':dn?(S.done[n.id]==100?'Sin fallos':'Completada'):on?'{0} pasos':'Bloqueada',n.rev?0:keysOf(n.u,n.j).length),hr=on&&run_(n.id);
       return `<button class="node ${now?'now':''}" data-les="${n.id}" style="left:${x}%;top:${y}px" ${on?'':'disabled'} aria-label="${nm(n)}. ${sub}${n.rev&&!on?'. '+t('Bloqueada'):''}">${now?loc('eat'):berry(dn?1:0,badge)}</button><div class="lab ${k%2?'r':''} ${on?'':'locked'}" style="top:${y}px;${k%2?'right:46%':'left:46%'}"><b>${nm(n)}</b>${hr?t('Paso {0} de {1}',...paso(hr)):sub}${now?`<br><button class="btn go" ${hr?'data-resume':'data-les'}="${n.id}" aria-label="${t(hr?'Seguir':'Empezar')}: ${nm(n)}">${t(hr?'Seguir':'Empezar')}</button>`:''}</div>`}).join('')+'</div></section>'}).join('')+
     (cur?'':`<section class="end">${loc('yay')}<h2>${t('Cosecha completa')}</h2><p>${t('Has terminado las seis unidades. Sigue con los retos del Lab, que ejecutan pandas de verdad.')}</p></section>`);
 }
@@ -1463,7 +1653,7 @@ function show(v=tab){const moved=v!=tab;tab=v;shell();$('#view').innerHTML=VIEWS
 
 /* ---------- Lección ---------- */
 let L=null,E=null; // L: sesión, E: ejercicio en curso
-const keysOf=(u,l)=>UNITS[u].l[l].e.map((_,i)=>`${u}-${l}-${i}`);
+const keysOf=(u,l)=>UNITS[u].l[l].o.map(i=>`${u}-${l}-${i}`);
 // Lecciones a medias: S.runs[id] guarda la cola de ejercicios y por cuál vas
 // Práctica de un módulo terminado (id '0-p') y Repaso ('rev'): no gastan vidas ni se guardan a medias
 const prac=()=>L.id.endsWith('p'),libre=()=>L.id=='rev'||prac();
@@ -1479,7 +1669,7 @@ function resume(id){regen();const r=run_(id);if(!r)return start(id,1);if(!S.n)re
 function start(id,fresh){
   regen();let q;
   if(!fresh&&run_(id))return modal('ok',t('¿Seguimos donde lo dejaste?'),t('Paso {0} de {1}',...paso(run_(id))),[[t('Seguir'),()=>resume(id)],[t('Empezar de cero'),()=>start(id,1)]]);
-  if(id=='rev'){q=shuf(S.miss.filter(get)).slice(0,10);if(!q.length){const seen=flat.filter(x=>!x.rev&&x.id in S.done);q=shuf((seen.length?seen:[flat[0]]).flatMap(x=>keysOf(x.u,x.j)).filter(k=>get(k).t!='T')).slice(0,8)}}
+  if(id=='rev'){q=shuf(S.miss.filter(get)).slice(0,10);if(!q.length){const seen=flat.filter(x=>!x.rev&&x.id in S.done);q=seen.length?shuf(seen.flatMap(x=>keysOf(x.u,x.j)).filter(k=>get(k).t!='T')).slice(0,8):keysOf(0,0)}}
   else if(id.endsWith('p'))q=mezcla(id.split('-')[0]);
   else{if(!S.n)return noLives();delete S.runs[id];save();const [u,l]=id.split('-');q=l=='r'?shuf([0,1,2].flatMap(j=>keysOf(u,j)).filter(k=>get(k).t!='T')).slice(0,9):keysOf(u,l)}
   L={id,q,i:0,total:q.length,ok:0,bad:0};
@@ -1496,10 +1686,10 @@ function step(){
   prog(L.ok/L.total*100);
   lives();$('#live').textContent='';
   let h=`<h2 tabindex="-1">${fmt(x.q)}</h2>`;
-  if(x.t=='T')h+=`<div class="teach">${loc('yay')}<p class="say">${fmt(x.x)}</p></div>`;
+  if(x.t=='T')h+=`<div class="teach">${loc('yay')}<p class="say">${fmt(x.x)}</p></div><pre class="ej">${hl(x.c)}</pre>`;
   if(x.t!='R'&&x.d)h+=table(x.d);
   if(x.d2)h+=table(x.d2);
-  if(x.c)h+=`<pre>${hl(x.c)}</pre>`;
+  if(x.c&&x.t!='T')h+=`<pre>${hl(x.c)}</pre>`;
   if(x.t=='C'||x.t=='F')h+=optBtns(shuf(x.opts.map((s,i)=>[s,i])));
   if(x.t=='B'){E.sel=[];E.tiles=shuf([...x.tiles,...x.extra]);h+=`<div class="ans" id="ans" role="group" data-ph="${t('Toca las piezas para escribir el código')}" aria-label="${t('Tu código')}"></div><div class="bank">${E.tiles.map((z,i)=>`<button class="tile" data-tile="${i}">${esc(z)}</button>`).join('')}</div>`}
   if(x.t=='W')h+=`<input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${t('Escribe el código')}" aria-label="${t('Tu código')}">`;
