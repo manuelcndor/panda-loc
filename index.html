@@ -409,7 +409,7 @@ const RETOS_ES=[
 ['Tabla limpia','Quita de `sucio` las filas repetidas y, después, las que tengan huecos.','sucio.drop_duplicates().dropna()'],
 ['Kilos por tienda','Suma los `kilos` de `ventas` por `tienda`.','ventas.groupby("tienda")["kilos"].sum()'],
 ['Las más baratas','Ordena `df` por `precio`, de menor a mayor, y muestra solo las 3 primeras filas.','df.sort_values("precio").head(3)'],
-['Una celda','Obtén con `loc` la ciudad de la fila 2 de `df`.','df.loc[2, "ciudad"]'],
+['Una celda','Obtén la ciudad de la fila 2 de `df`.','df.loc[2, "ciudad"]'],
 ['Sin huecos','Muestra la tabla `sucio` completa, con todos los huecos rellenados con 0.','sucio.fillna(0)'],
 ['País de cada venta','Une `ventas` con `origen` por `fruta` sin perder ninguna venta.','ventas.merge(origen, on="fruta", how="left")']];
 
@@ -450,7 +450,7 @@ const EN={
 "Sin huecos":"No gaps",
 "País de cada venta":"Country of each sale",
 "Ordena `df` por `precio`, de menor a mayor, y muestra solo las 3 primeras filas.":"Sort `df` by `price`, from lowest to highest, and show only the first 3 rows.",
-"Obtén con `loc` la ciudad de la fila 2 de `df`.":"Use `loc` to get the city in row 2 of `df`.",
+"Obtén la ciudad de la fila 2 de `df`.":"Get the city in row 2 of `df`.",
 "Muestra la tabla `sucio` completa, con todos los huecos rellenados con 0.":"Show the whole `dirty` table with every missing value filled with 0.",
 "Une `ventas` con `origen` por `fruta` sin perder ninguna venta.":"Join `sales` with `origin` by `fruit` without losing any sale.",
 "Ordena de mayor a menor":"Sort from highest to lowest",
@@ -1010,7 +1010,7 @@ const RU={
 "Sin huecos":"Без пропусков",
 "País de cada venta":"Страна каждой продажи",
 "Ordena `df` por `precio`, de menor a mayor, y muestra solo las 3 primeras filas.":"Отсортируй `df` по `price` от меньшего к большему и покажи только первые 3 строки.",
-"Obtén con `loc` la ciudad de la fila 2 de `df`.":"Получи с помощью `loc` город из строки 2 в `df`.",
+"Obtén la ciudad de la fila 2 de `df`.":"Получи город из строки 2 в `df`.",
 "Muestra la tabla `sucio` completa, con todos los huecos rellenados con 0.":"Покажи всю таблицу `dirty`, заполнив все пропуски нулями.",
 "Une `ventas` con `origen` por `fruta` sin perder ninguna venta.":"Соедини `sales` и `origin` по `fruit`, не потеряв ни одной продажи.",
 "Ordena de mayor a menor":"Отсортируй от большего к меньшему",
@@ -1702,8 +1702,8 @@ const VIEWS={
  camino:path,
  repaso:()=>`<div class="page"><h1>${t('Repaso')}</h1><p>${t(S.miss.length?'Aquí se guardan los ejercicios que fallaste. Al acertarlos desaparecen, y al terminar recuperas una vida.':'No tienes fallos pendientes. Puedes practicar con ejercicios mezclados de lo que ya has visto; al terminar recuperas una vida.')}</p><div class="row"><button class="btn" id="rev">${t(S.miss.length?'Repasar mis fallos':'Práctica mezclada')}</button></div>${S.miss.map(k=>get(k)&&`<div class="miss">${berry(0)}<div><b>${fmt(get(k).q)}</b><br>${UNITS[k.split('-')[0]].n}, ${UNITS[k.split('-')[0]].l[k.split('-')[1]].n}</div></div>`).join('')}</div>`,
  chuleta:()=>`<div class="page"><h1>${t('Chuleta')}</h1><p>${t('Lo esencial de pandas para consultar mientras programas.')}</p><input class="inp" id="busca" type="search" placeholder="${t('Busca: ordenar, NaN, groupby…')}" aria-label="${t('Buscar en la chuleta')}"><div class="cheat" id="cheat"></div></div>`,
- laboratorio:()=>`<div class="page"><h1>${t('Laboratorio')}</h1><p>${fmt(t('Escribe pandas real y ejecútalo aquí mismo. Ya tienes cargadas las tablas `df`, `sucio`, `ventas` y `origen`. La primera vez descarga Python y tarda un poco.'))}</p><div class="chips"><button class="chip" data-reto="-1">${t('Libre')}</button>${RETOS.map((r,i)=>`<button class="chip ${S.retos.includes(i)?'done':''}" data-reto="${i}">${r[0]}</button>`).join('')}</div><div id="reto" hidden></div><details class="tablas"><summary>${t('Ver las tablas')}</summary>${Object.keys(DATA).map(k=>table(k)).join('')}</details><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="${t('Código Python')}"></textarea><div class="row"><button class="btn" id="run">${t('Ejecutar')}</button><span id="pyst" role="status">${t('También con Ctrl o ⌘ + Enter')}</span></div><pre id="out" tabindex="0" aria-label="${t('Resultado')}">${t('El resultado de la última línea aparecerá aquí.')}</pre></div>`};
-function cheat(){const q=$('#busca').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),n=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ laboratorio:()=>`<div class="page"><h1>${t('Laboratorio')}</h1><p>${fmt(t('Escribe pandas real y ejecútalo aquí mismo. Ya tienes cargadas las tablas `df`, `sucio`, `ventas` y `origen`. La primera vez descarga Python y tarda un poco.'))}</p><div class="chips"><button class="chip" data-reto="-1">${t('Libre')}</button>${RETOS.map((r,i)=>`<button class="chip ${S.retos.includes(i)?'done':''}" data-reto="${i}">${r[0]}</button>`).join('')}</div><div id="reto" hidden></div><details class="tablas"><summary>${t('Ver las tablas')}</summary>${Object.keys(DATA).map(k=>table(k)).join('')}</details><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="${t('Código Python')}"></textarea><div class="row"><button class="btn" id="run" ${busy?'disabled':''}>${t('Ejecutar')}</button><span id="pyst" role="status">${t(busy?aviso:'También con Ctrl o ⌘ + Enter')}</span></div><pre id="out" tabindex="0" aria-label="${t('Resultado')}">${t('El resultado de la última línea aparecerá aquí.')}</pre></div>`};
+function cheat(){const q=$('#busca').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   $('#cheat').innerHTML=CHEAT.map(([tt,r])=>{r=r.filter(x=>n(tt+x[0]+x[1]).includes(q));return r.length?`<h2>${tt}</h2><dl>${r.map(x=>`<div><dt><code>${esc(x[0])}</code></dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''}).join('')||`<p>${t('Nada coincide con esa búsqueda. Prueba con el nombre del método o una palabra más corta.')}</p>`}
 function show(v=tab){const moved=v!=tab;tab=v;shell();$('#view').innerHTML=VIEWS[v]();if(moved)scrollTo(0,0);if(v=='chuleta')cheat();if(v=='laboratorio'){$('#code').value=S.code||IDIOMAS[lang].code('df.sort_values("precio", ascending=False)');setReto(reto)}}
 
@@ -1926,7 +1926,8 @@ def _run(src, want):
 import pandas as _p
 _p.set_option("display.width", 200, "display.max_columns", 30)
 `;
-const say=m=>{const s=$('#pyst');if(s)s.textContent=m&&t(m)};
+let aviso=''; // último mensaje, por si sales del Lab y vuelves mientras carga
+const say=m=>{aviso=m;const s=$('#pyst');if(s)s.textContent=m&&t(m)};
 function boot(){return py??=(async()=>{
   say('Descargando Python (paso 1 de 3)…');
   const base='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
