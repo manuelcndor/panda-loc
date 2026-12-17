@@ -1599,18 +1599,31 @@ const regen=()=>{if(S.n<MAX){const k=Math.floor((Date.now()-S.t)/REGEN);if(k>0){
 const streak=()=>{let n=0,o=S.days[day()]?0:-1;while(S.days[day(o)]){n++;o--}return n};
 const gain=x=>{S.xp+=x;S.days[day()]=(S.days[day()]||0)+x;save()};
 /* Sonidos: sintetizados aquí, sin archivos. Suben de tono con cada acierto seguido */
-let ac,bus;
+// El navegador puede cortar el audio (bloqueo, llamada, otra app, auriculares) y a veces lo deja congelado aunque diga
+// 'running'. Por eso se cierra al salir de la página, se vigila su reloj y, si falla, el siguiente toque abre uno nuevo.
+let ac,bus,pulso,roto=false,turno=0;
+const cerrar=()=>{const v=ac;ac=bus=pulso=null;roto=false;try{if(v&&v.state!='closed')v.close().catch(()=>{})}catch(e){}};
 const wake=()=>{try{
-  if(!ac){if(navigator.audioSession)navigator.audioSession.type='playback'; // iPhone: suena aunque esté en silencio
+  if(ac&&(roto||ac.state=='interrupted'||ac.state=='closed'))cerrar();
+  if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone: suena aunque esté en silencio
     ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();bus=ac.createGain();bus.gain.value=.75;bus.connect(c);c.connect(ac.destination)}
-  return ac.state=='running'?Promise.resolve():ac.resume()}catch(e){return Promise.reject(e)}};
+  if(ac.state=='running')return Promise.resolve();
+  const este=ac;setTimeout(()=>{if(ac==este&&este.state!='running')roto=true},1200); // no arrancó: se cambia en el próximo toque
+  return ac.resume()}catch(e){roto=true;return Promise.reject(e)}};
+setInterval(()=>{if(!ac||ac.state!='running'){pulso=null;return}
+  const p=performance.now(),c=ac.currentTime;if(pulso&&p-pulso.p>800&&c-pulso.c<.1)roto=true;pulso={p,c}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cerrar()});addEventListener('pagehide',cerrar);
 // nota: [semitonos desde do5, inicio, duración, volumen, onda, semitonos al final]
-const play=ns=>{if(S.mute)return;const pedido=Date.now();wake().then(()=>{if(Date.now()-pedido>400)return;const t0=ac.currentTime+.02,hz=n=>523.25*2**(n/12);
+const play=(ns,otra)=>{if(S.mute)return;const listo=ac&&!roto&&ac.state=='running',pedido=Date.now(),mio=++turno;wake().then(()=>{
+  if(!ac||!listo&&mio!=turno||Date.now()-pedido>1000)return; // si el audio tardó en abrir, solo suena lo último
+  const este=ac,ini=ac.currentTime,t0=ini+(listo?.02:.1),hz=n=>523.25*2**(n/12);
   for(const [n,at,d,v,w='sine',to] of ns)for(const [m,a] of w=='bell'?[[1,1],[2,.35],[3.01,.14]]:[[1,1]]){
     const o=ac.createOscillator(),g=ac.createGain(),t=t0+at;o.type=w=='bell'?'sine':w;o.frequency.setValueAtTime(hz(n)*m,t);
     if(to!==undefined)o.frequency.exponentialRampToValueAtTime(hz(to)*m,t+d);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g).connect(bus);o.start(t);o.stop(t+d+.03)}}).catch(()=>{})};
+    o.connect(g).connect(bus);o.onended=()=>g.disconnect();o.start(t);o.stop(t+d+.03)}
+  if(!otra)setTimeout(()=>{if(ac==este&&este.currentTime-ini<.05){roto=true;if(mio==turno)play(ns,1)}},300); // reloj parado: otro intento
+  }).catch(()=>{roto=true})};
 const SC=[0,2,4,7,9,12,14,16]; // escala pentatónica
 const sfx={
   tap:()=>play([[12,0,.07,.28,'triangle',5]]),
