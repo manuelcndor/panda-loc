@@ -143,7 +143,8 @@ td.nan{color:var(--bad);font-weight:700}
 #lfoot.ok>div{background:var(--leaf-l)}#lfoot.no>div{background:var(--bad-l)}
 #fb{flex:1;font-size:16px;display:flex;align-items:center;gap:14px}#fb:empty{display:none}#fb>svg{width:88px;flex:none;animation:hi .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes hi{from{transform:translateY(10px) scale(.9);opacity:0}}
-.good,.bad{scroll-margin:40px}#lfoot .btn{margin-left:auto;flex:none}#fb b{display:block;font:800 22px/1.2 var(--disp)}
+.good,.bad{scroll-margin:40px}#lfoot .btn{flex:none}.acc{display:flex;gap:10px;margin-left:auto;flex:none}#back{width:52px;padding:0}#back svg{width:20px;margin-left:-3px}
+.ver{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:12px;background:var(--blush);color:var(--soft);font:700 15px/1.4 var(--disp)}.ver~.say{font-size:16px}.ver~.say b{display:block;margin-bottom:6px;font-size:17px}.ver~.say code{background:#fff}#fb b{display:block;font:800 22px/1.2 var(--disp)}
 .ok #fb b{color:var(--leaf-d)}.no #fb b{color:var(--bad)}
 #fb code{background:#fff}
 .shake{animation:sh .3s}
@@ -184,7 +185,7 @@ dialog>svg{width:130px;margin:0 auto 8px}dialog h2{font-size:27px;margin-bottom:
 .ban{padding:18px 108px 18px 18px}.ban>svg{width:96px;right:6px}
 .teach{grid-template-columns:84px minmax(0,1fr)}
 table{font-size:13px}th,td{padding:8px 6px}tbody th{width:28px}
-#lfoot>div{flex-direction:column;align-items:stretch}#lfoot .btn{width:100%}#lfoot>div{padding:14px 14px 18px;gap:14px}#fb>svg{width:80px}
+#lfoot>div{flex-direction:column;align-items:stretch}.acc{width:100%}#lfoot #go{flex:1}#lfoot>div{padding:14px 14px 18px;gap:14px}#fb>svg{width:80px}
 .cheat div{grid-template-columns:1fr;gap:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -199,7 +200,7 @@ table{font-size:13px}th,td{padding:8px 6px}tbody th{width:28px}
   <div id="ltop"><button class="x" id="quit" aria-label="Leave the lesson"><svg viewBox="0 0 22 22"><path d="M3 3l16 16M19 3L3 19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button><div class="bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div><div class="stat" id="lives"></div></div>
   <div id="lbody"></div>
   <div class="sr" id="live" aria-live="polite"></div>
-  <div id="lfoot"><div><div id="fb" aria-live="polite"></div><button class="btn" id="go"></button></div></div>
+  <div id="lfoot"><div><div id="fb" aria-live="polite"></div><div class="acc"><button class="btn alt" id="back" aria-label="Previous step" hidden><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 3L6 11l8 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="go"></button></div></div></div>
 </section>
 <dialog id="dlg"></dialog>
 
@@ -857,6 +858,10 @@ const EN={
 "Apila tablas":"Stacks tables"
 };
 const UI_EN={
+"Paso anterior":"Previous step",
+"Siguiente":"Next",
+"Volver al ejercicio":"Back to the exercise",
+"Ya lo viste: paso {0} de {1}":"Already seen: step {0} of {1}",
 "Practicar":"Practice",
 "Práctica":"Practice",
 "Practicar esta unidad":"Practice this unit",
@@ -1401,6 +1406,10 @@ const RU={
 "estadísticas":"статистика"
 };
 const UI_RU={
+"Paso anterior":"Предыдущий шаг",
+"Siguiente":"Далее",
+"Volver al ejercicio":"Вернуться к заданию",
+"Ya lo viste: paso {0} de {1}":"Уже пройдено: шаг {0} из {1}",
 "Practicar":"Практика",
 "Práctica":"Практика",
 "Practicar esta unidad":"Попрактиковаться",
@@ -1696,7 +1705,7 @@ function step(){
   if(x.t=='R'){E.sel=new Set;h+=table(x.d,1)}
   if(x.t=='M'){E.left=x.pairs.length;E.err=0;h+=`<div class="pairs">${(()=>{const a=shuf(x.pairs.map((p,i)=>[p[0],i])),b=shuf(x.pairs.map((p,i)=>[p[1],i]));return a.map((p,k)=>[p,b[k]].map((z,s)=>`<button class="opt" data-side="${s}" data-pair="${z[1]}" aria-pressed="false">${esc(z[0])}</button>`).join('')).join('')})()}</div>`}
   $('#lbody').innerHTML=`<div class="ex">${h}</div>`;$('#lbody').scrollTop=0;
-  $('#lfoot').className='';$('#fb').innerHTML='';const g=$('#go');g.className='btn';g.textContent=t(x.t=='T'?'Entendido':'Comprobar');g.hidden=x.t=='M';g.disabled=x.t!='T';
+  $('#lfoot').className='';$('#fb').innerHTML='';const g=$('#go');g.className='btn';g.textContent=t(x.t=='T'?'Entendido':'Comprobar');g.hidden=x.t=='M';g.disabled=x.t!='T';$('#back').hidden=!L.i;
   if(x.t=='W')$('#typed').focus();else $('.ex h2').focus({preventScroll:true});
 }
 // Iguala comillas, espacios y decimales (> 5.0 vale como > 5) sin tocar el texto entre comillas, salvo en query("...")
@@ -1726,7 +1735,38 @@ function finish(ok){
   // que la respuesta no quede tapada por la tarjeta
   const suave=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';[...document.querySelectorAll('#lbody .opt.good,#lbody .opt.bad,#lbody tr.good')].pop()?.scrollIntoView({block:'nearest',behavior:suave});
 }
+// Volver atrás: los pasos ya hechos se repasan resueltos, sin tocar vidas ni aciertos.
+// El ejercicio en curso se guarda tal como está en L.vivo y se repone al avanzar hasta él.
+function atras(){
+  if(!L||E.st=='end')return;const v=(L.v??L.i)-1;if(v<0)return;
+  if(L.v==null){const g=$('#go');L.vivo={E,ex:$('.ex'),top:$('#lbody').scrollTop,pie:$('#lfoot').className,fb:[...$('#fb').childNodes],go:[g.className,g.textContent,g.hidden,g.disabled]}}
+  L.v=v;sfx.untap();ver();
+}
+function ver(){
+  const x=get(L.q[L.v]),cod=x.t=='F'?x.c.replace('___',x.opts[0]):x.t=='B'||x.t=='W'?solution(x):'';
+  E={x,key:L.q[L.v],st:'ver'};
+  let h=`<span class="ver">${t('Ya lo viste: paso {0} de {1}',L.v+1,L.q.length)}</span><h2 tabindex="-1">${fmt(x.q)}</h2>`;
+  if(x.t=='T')h+=`<div class="teach">${loc('yay')}<p class="say">${fmt(x.x)}</p></div><pre class="ej">${hl(x.c)}</pre>`;
+  if(x.d)h+=table(x.d,x.t=='R');
+  if(x.d2)h+=table(x.d2);
+  if(x.c&&x.t!='T'&&x.t!='F')h+=`<pre>${hl(x.c)}</pre>`;
+  if(x.t=='M')h+=`<div class="pairs" style="margin-bottom:18px">${x.pairs.map(p=>p.map(z=>`<div class="opt good">${esc(z)}</div>`).join('')).join('')}</div>`;
+  if(cod)h+=`<pre class="ej">${hl(cod)}</pre>`;
+  if(x.t!='T')h+=`<p class="say">${x.t=='C'?`<b>${t('Respuesta:')} ${fmt(x.opts[0])}</b>`:''}${fmt(x.x)}</p>`;
+  $('#lbody').innerHTML=`<div class="ex">${h}</div>`;$('#lbody').scrollTop=0;
+  if(x.t=='R')document.querySelectorAll('#lbody [data-row]').forEach(f=>{f.classList.toggle('good',x.rows.includes(+f.dataset.row));f.querySelector('.rowb').disabled=true});
+  $('#lfoot').className='';$('#fb').replaceChildren();$('#back').hidden=!L.v;
+  const g=$('#go');g.className='btn';g.hidden=g.disabled=false;g.textContent=t(L.v+1<L.i?'Siguiente':'Volver al ejercicio');
+  $('.ex h2').focus({preventScroll:true});
+}
+function adelante(){
+  sfx.tap();if(++L.v<L.i)return ver();
+  const {E:e,ex,top,pie,fb,go}=L.vivo,g=$('#go');L.v=L.vivo=null;E=e;ex.style.animation='none';
+  $('#lbody').replaceChildren(ex);$('#lbody').scrollTop=top;$('#lfoot').className=pie;$('#fb').replaceChildren(...fb);$('#back').hidden=!L.i;
+  [g.className,g.textContent,g.hidden,g.disabled]=go;$('.ex h2').focus({preventScroll:true});
+}
 function next(){
+  if(E.st=='ver')return adelante();
   if(E.st=='read'){L.ok++;sfx.tap()}
   if(E.st=='end')return leave();
   regen();if(!libre()&&!S.n&&E.st=='done')return noLives(true);
@@ -1735,7 +1775,7 @@ function next(){
   const asked=L.total-L.q.slice(0,L.total).filter(k=>get(k).t=='T').length,acc=Math.max(0,Math.round(100*(1-new Set(L.q.slice(L.total)).size/asked))),first=!(L.id in S.done),rev=L.id=='rev',pr=prac(),healed=rev&&S.n<MAX,cose=L.id.endsWith('r');vistas=[...new Set(L.q)];
   const xp=rev||pr?8:(first?10:5)+(acc==100?5:0);gain(xp);
   delete S.runs[L.id];if(rev)S.n=Math.min(MAX,S.n+1);else if(!pr)S.done[L.id]=Math.max(S.done[L.id]||0,acc);save();E.st='end';
-  prog(100);$('#lfoot').className='';$('#fb').innerHTML='';const g=$('#go');g.className='btn';g.textContent=t(rev?'Volver':pr?'Volver al camino':'Seguir el camino');g.hidden=false;g.disabled=false;
+  prog(100);$('#lfoot').className='';$('#fb').innerHTML='';const g=$('#go');g.className='btn';g.textContent=t(rev?'Volver':pr?'Volver al camino':'Seguir el camino');$('#back').hidden=true;g.hidden=false;g.disabled=false;
   $('#lbody').innerHTML=`<div class="end">${loc('yay')}<h2 tabindex="-1">${t(rev?'Repaso hecho':pr?'Práctica hecha':cose?'¡Unidad cosechada!':'¡Lección madura!')}</h2><p>${t(healed?'Has recuperado una vida.':rev?'Ya tenías todas las vidas. ¡Buena práctica!':acc==100?(pr?'Ni un fallo. Dominas esta unidad.':'Ni un fallo. Esta frambuesa lleva sello dorado.'):'Los fallos se guardan en Repaso para cuando quieras volver.')}</p><div class="res"><div><b>+${xp}</b>XP</div><div><b>${t('{0} %',acc)}</b>${t('a la primera')}</div><div><b>${streak()}</b>${t(streak()==1?'día de racha':'días de racha')}</div></div>${pr||cose?`<button class="btn alt" data-prac="${L.id.split('-')[0]}-p">${t(pr?'Practicar otra vez':'Practicar esta unidad')}</button>`:''}</div>`;
   $('.end h2').focus({preventScroll:true});sfx.end();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<18;i++){const d=document.createElement('div');d.className='fall';d.innerHTML=berry();d.style.cssText=`left:${Math.random()*96}%;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.7}s`;d.onanimationend=()=>d.remove();document.body.append(d)}
@@ -1766,13 +1806,13 @@ $('#lbody').addEventListener('click',e=>{
 });
 $('#lbody').addEventListener('input',e=>{if(e.target.id=='typed')ready(e.target.value.trim()!='')});
 const main=()=>{if($('#go').disabled||$('#go').hidden||!L)return;E.st=='ask'?check():next()};
-$('#go').onclick=main;
+$('#go').onclick=main;$('#back').onclick=atras;
 $('#quit').onclick=()=>!libre()||E.st=='end'||!L.ok&&!L.bad?leave():modal('sad',t(prac()?'¿Dejar la práctica?':'¿Dejar el repaso?'),t(prac()?'Tus fallos se guardan en Repaso. La próxima práctica empezará con otras preguntas.':'Tus fallos siguen guardados, pero la vida se recupera al terminar.'),[[t('Seguir aquí')],[t('Salir'),leave]]);
 addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key=='Enter'&&e.target.id=='code'){e.preventDefault();return run()}
   if(!L||$('#dlg').open)return;
   if(e.key=='Escape')return $('#quit').click();
-  if(e.key=='Enter'){if(e.target.closest?.('#quit,[data-tile],[data-pair],.rowb,[data-prac],#go'))return;e.preventDefault();if(!e.repeat)main()}
+  if(e.key=='Enter'){if(e.target.closest?.('#quit,[data-tile],[data-pair],.rowb,[data-prac],#back,#go'))return;e.preventDefault();if(!e.repeat)main()}
   else if(/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.id!='typed'&&E.st=='ask')document.querySelectorAll('[data-opt]')[e.key-1]?.click();
 });
 $('#app').addEventListener('click',e=>{
@@ -1792,7 +1832,7 @@ $('#app').addEventListener('input',e=>{if(e.target.id=='busca')cheat();if(e.targ
 const route=()=>{const h=location.hash.slice(1);if(!L)show(TABS[h]?h:'camino')};
 addEventListener('hashchange',route);
 // Textos que están fijos en el HTML
-const fixed=()=>{document.documentElement.lang=lang;$('#nav').setAttribute('aria-label',t('Principal'));$('#lesson').setAttribute('aria-label',t('Lección'));$('#quit').setAttribute('aria-label',t('Salir de la lección'));$('#ltop .bar').setAttribute('aria-label',t('Progreso de la lección'))};
+const fixed=()=>{document.documentElement.lang=lang;$('#nav').setAttribute('aria-label',t('Principal'));$('#lesson').setAttribute('aria-label',t('Lección'));$('#quit').setAttribute('aria-label',t('Salir de la lección'));$('#back').setAttribute('aria-label',t('Paso anterior'));$('#back').title=t('Paso anterior');$('#ltop .bar').setAttribute('aria-label',t('Progreso de la lección'))};
 
 /* ---------- Laboratorio: Python real con Pyodide ---------- */
 let reto=-1,py=null,busy=false;
